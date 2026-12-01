@@ -111,7 +111,7 @@ namespace Cavern.Format.Transcoders {
                                 if (cplchexp[band] != 15) {
                                     tcplco[band] = (cplchmant[band] + 16) << (15 - cplchexp[band] - mstrcplco[channel]);
                                 } else {
-                                    tcplco[band] = cplchmant[band] << (15 - mstrcplco[channel]);
+                                    tcplco[band] = cplchmant[band] << (1 - mstrcplco[channel]);
                                 }
                             }
                         }
