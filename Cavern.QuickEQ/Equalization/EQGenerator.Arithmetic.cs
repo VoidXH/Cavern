@@ -89,7 +89,7 @@ namespace Cavern.QuickEQ.Equalization {
         }
 
         /// <summary>
-        /// Get the gain-space (linear) sum of multiple <see cref="Equalizer"/> curves, assuming power gains as decibel values.
+        /// Get the power sum of multiple <see cref="Equalizer"/> curves (voltage gains summed as power).
         /// </summary>
         /// <param name="sources">Curves to sum together</param>
         /// <remarks>All <paramref name="sources"/> must have an equal number of bands at the same frequencies.</remarks>
@@ -102,7 +102,8 @@ namespace Cavern.QuickEQ.Equalization {
             for (int i = 0; i < sources.Length; i++) {
                 IReadOnlyList<Band> source = sources[i].Bands;
                 for (int j = 0; j < bands.Length; j++) {
-                    bands[j] += QMath.DbPowerToGain(source[j].Gain);
+                    double linear = QMath.DbToGain(source[j].Gain);
+                    bands[j] += linear * linear;
                 }
             }
 
