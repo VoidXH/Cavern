@@ -8,6 +8,7 @@ using Cavern.Filters.Utilities;
 using Cavern.Format.Exceptions;
 using Cavern.QuickEQ.SignalGeneration;
 using Cavern.Utilities;
+using Cavern.Utilities.Threading;
 using Cavern.Waveforms;
 
 using ConfigFile = Cavern.Format.ConfigurationFile.ConfigurationFile;
@@ -18,14 +19,30 @@ namespace Cavern.Format.Utilities {
     /// </summary>
     public class ConfigurationFileSimulator {
         /// <summary>
+        /// Process the simulation in multiple threads.
+        /// </summary>
+        public bool Multithreaded { get; set; } = true;
+
+        /// <summary>
         /// The configuration file to simulate.
         /// </summary>
         readonly ConfigFile configurationFile;
 
         /// <summary>
+        /// Lock target for the thread-safety of each channel.
+        /// </summary>
+        readonly object[] channelLocks;
+
+        /// <summary>
         /// Produces impulse responses for each output channel with different input channels being active.
         /// </summary>
-        public ConfigurationFileSimulator(ConfigFile configurationFile) => this.configurationFile = configurationFile;
+        public ConfigurationFileSimulator(ConfigFile configurationFile) {
+            this.configurationFile = configurationFile;
+            channelLocks = new object[configurationFile.InputChannels.Length];
+            for (int i = 0; i < channelLocks.Length; i++) {
+                channelLocks[i] = new object();
+            }
+        }
 
         /// <summary>
         /// Produces impulse responses for each output channel with different input channels being active.
@@ -82,29 +99,30 @@ namespace Cavern.Format.Utilities {
         /// where it gets added to the <paramref name="result"/>.
         /// </summary>
         void Simulate(IFilterGraphNode node, float[] signal, MultichannelWaveform result) {
-            if (node.Filter is OutputChannel output) {
-                int channel = configurationFile.InputChannels
-                    .IndexOf(x => x.name == output.ChannelName || ((InputChannel)x.root.Filter).Channel == output.Channel);
-                if (channel != -1) {
-                    WaveformUtils.Mix(signal, result[channel]);
-                } else {
-                    throw new InvalidChannelException(output.ChannelName);
+            IReadOnlyList<IFilterGraphNode> children;
+            lock (node) {
+                if (node.Filter is OutputChannel output) {
+                    int channel = configurationFile.InputChannels
+                        .IndexOf(x => x.name == output.ChannelName || ((InputChannel)x.root.Filter).Channel == output.Channel);
+                    if (channel != -1) {
+                        lock (channelLocks[channel]) {
+                            WaveformUtils.Mix(signal, result[channel]);
+                        }
+                    } else {
+                        throw new InvalidChannelException(output.ChannelName);
+                    }
+                    return;
                 }
-                return;
+
+                children = node.Children;
+                node.Filter.Process(signal);
+                if (node.Filter is IResettableFilter resettable) {
+                    resettable.Reset();
+                }
             }
 
-            IReadOnlyList<IFilterGraphNode> children = node.Children;
-            node.Filter.Process(signal);
-            if (node.Filter is IResettableFilter resettable) {
-                resettable.Reset();
-            }
-
-            if (children.Count == 0) {
-                return;
-            }
-            Simulate(children[0], signal.FastClone(), result);
-            for (int i = 1, c = children.Count; i < c; i++) {
-                Simulate(children[i], signal.FastClone(), result);
+            if (children.Count != 0) {
+                Parallelizer.For(0, children.Count, i => Simulate(children[i], signal.FastClone(), result), Multithreaded);
             }
         }
     }
