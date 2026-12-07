@@ -55,7 +55,7 @@
 	</Target>
 
 	<Target Name="PostBuild" AfterTargets="PostBuildEvent">
-		<Exec Command="copy ..\CavernAmp\bin\Release\CavernAmp.dll $(OutDir)\CavernAmp.dll" IgnoreExitCode="true" />
+		<Copy SourceFiles="..\CavernAmp\bin\Release\CavernAmp.dll" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" Condition="Exists('..\CavernAmp\bin\Release\CavernAmp.dll')" />
 		<Exec Command="explorer $(OutDir)" IgnoreExitCode="true" />
 	</Target>
 </Project>
