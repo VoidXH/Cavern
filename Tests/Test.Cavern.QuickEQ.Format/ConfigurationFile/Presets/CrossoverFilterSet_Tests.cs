@@ -138,14 +138,14 @@ public class CrossoverFilterSet_Tests {
         set.Add(config, 0);
 
         HashSet<IFilterGraphNode> graph = FilterGraphNodeUtils.MapGraph(config.InputChannels.Select(x => x.root));
-        ComplexFilter[] cascades = graph.Where(x => x.Filter is ComplexFilter).Select(x => (ComplexFilter)x.Filter).ToArray();
 
-        ComplexFilter[] lowpass = cascades.Where(x => x.Filters.All(f => f is Lowpass)).ToArray();
-        ComplexFilter[] highpass = cascades.Where(x => x.Filters.All(f => f is Highpass)).ToArray();
+        // ComplexFilters are expanded into their individual filters on addition, so no ComplexFilter node remains.
+        Assert.IsFalse(graph.Any(x => x.Filter is ComplexFilter), "A ComplexFilter node was left unexpanded in the graph.");
 
-        Assert.IsTrue(lowpass.Length > 0, "No lowpass cascade found in the graph.");
-        Assert.IsTrue(highpass.Length > 0, "No highpass cascade found in the graph.");
-        Assert.IsTrue(lowpass.All(x => x.Filters.Count == 2), "A lowpass cascade does not have exactly 2 stages.");
-        Assert.IsTrue(highpass.All(x => x.Filters.Count == 2), "A highpass cascade does not have exactly 2 stages.");
+        Lowpass[] lowpasses = graph.Where(x => x.Filter is Lowpass).Select(x => (Lowpass)x.Filter).ToArray();
+        Highpass[] highpasses = graph.Where(x => x.Filter is Highpass).Select(x => (Highpass)x.Filter).ToArray();
+
+        Assert.AreEqual(2, lowpasses.Length, "Expected exactly 2 lowpass stages in the graph.");
+        Assert.AreEqual(10, highpasses.Length, "Expected 5 mains × 2 highpass stages in the graph.");
     }
 }

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Xml;
 using System.Xml.Serialization;
@@ -140,13 +141,22 @@ namespace Cavern.Format.ConfigurationFile {
 
         /// <inheritdoc/>
         public override void Export(string path) {
+            File.WriteAllText(path, ExportToMemory());
+        }
+
+        /// <summary>
+        /// Get the XML that should be in a Cavern Filter Studio configuration file to result in this configuration,
+        /// without writing any files to disk.
+        /// </summary>
+        public string ExportToMemory() {
+            XmlWriterSettings settings = new XmlWriterSettings {
+                Indent = true,
+                OmitXmlDeclaration = true
+            };
+            using StringWriter stringWriter = new StringWriter();
+            using XmlWriter writer = XmlWriter.Create(stringWriter, settings);
             (IFilterGraphNode node, int channel)[] exportOrder = GetExportOrder();
             ValidateForExport(exportOrder);
-
-            XmlWriterSettings settings = new XmlWriterSettings {
-                Indent = true
-            };
-            using XmlWriter writer = XmlWriter.Create(path, settings);
             writer.WriteStartElement(nameof(CavernFilterStudioConfigurationFile));
             for (int i = 0; i < exportOrder.Length; i++) {
                 writer.WriteStartElement(nameof(FilterGraphNode));
@@ -173,6 +183,8 @@ namespace Cavern.Format.ConfigurationFile {
                 writer.WriteEndElement();
             }
             writer.WriteEndElement();
+            writer.Flush();
+            return stringWriter.ToString();
         }
 
         /// <summary>

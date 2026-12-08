@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.CompilerServices;
@@ -54,6 +54,27 @@ namespace Cavern.Filters.Utilities {
             return node;
         }
 
+        /// <inheritdoc cref="AddAfterParents(Filter)"/>
+        /// <param name="splitComplex">When true and <paramref name="filter"/> is a <see cref="ComplexFilter"/>, splits it into its individual filter stages.</param>
+        public IFilterGraphNode AddAfterParents(Filter filter, bool splitComplex) {
+            if (!splitComplex || !(filter is ComplexFilter complex)) {
+                return AddAfterParents(filter);
+            }
+
+            FilterGraphNode[] oldParents = parents.ToArray();
+            DetachParents();
+            FilterGraphNode current = this;
+            for (int i = complex.Filters.Count - 1; i >= 0; i--) {
+                FilterGraphNode addedNode = new FilterGraphNode(complex.Filters[i]);
+                addedNode.AddParent(current);
+                current = addedNode;
+            }
+            foreach (FilterGraphNode parent in oldParents) {
+                parent.AddChild(current);
+            }
+            return current;
+        }
+
         /// <inheritdoc/>
         public void AddBeforeChildren(FilterGraphNode newChild) {
             newChild.children.AddRange(children);
@@ -72,6 +93,22 @@ namespace Cavern.Filters.Utilities {
             return node;
         }
 
+        /// <inheritdoc cref="AddBeforeChildren(Filter)"/>
+        /// <param name="splitComplex">When true and <paramref name="filter"/> is a <see cref="ComplexFilter"/>, splits it into its individual filter stages.</param>
+        public IFilterGraphNode AddBeforeChildren(Filter filter, bool splitComplex) {
+            if (!splitComplex || !(filter is ComplexFilter complex)) {
+                return AddBeforeChildren(filter);
+            }
+
+            FilterGraphNode current = this;
+            for (int i = complex.Filters.Count - 1; i >= 0; i--) {
+                FilterGraphNode addedNode = new FilterGraphNode(complex.Filters[i]);
+                current.AddBeforeChildren(addedNode);
+                current = addedNode;
+            }
+            return current;
+        }
+
         /// <inheritdoc/>
         public void AddChild(FilterGraphNode child) {
             children.Add(child);
@@ -84,6 +121,22 @@ namespace Cavern.Filters.Utilities {
             children.Add(node);
             node.parents.Add(this);
             return node;
+        }
+
+        /// <inheritdoc cref="AddChild(Filter)"/>
+        /// <param name="splitComplex">When true and <paramref name="filter"/> is a <see cref="ComplexFilter"/>, splits it into its individual filter stages.</param>
+        public IFilterGraphNode AddChild(Filter filter, bool splitComplex) {
+            if (!splitComplex || !(filter is ComplexFilter complex)) {
+                return AddChild(filter);
+            }
+
+            FilterGraphNode current = this;
+            for (int i = 0, c = complex.Filters.Count; i < c; i++) {
+                FilterGraphNode addedNode = new FilterGraphNode(complex.Filters[i]);
+                current.AddChild(addedNode);
+                current = addedNode;
+            }
+            return current;
         }
 
         /// <inheritdoc/>
@@ -106,6 +159,27 @@ namespace Cavern.Filters.Utilities {
             parents.Add(node);
             node.children.Add(this);
             return node;
+        }
+
+        /// <inheritdoc cref="AddParent(Filter)"/>
+        /// <param name="splitComplex">When true and <paramref name="filter"/> is a <see cref="ComplexFilter"/>, splits it into its individual filter stages.</param>
+        public IFilterGraphNode AddParent(Filter filter, bool splitComplex) {
+            if (!splitComplex || !(filter is ComplexFilter complex)) {
+                return AddParent(filter);
+            }
+
+            FilterGraphNode[] oldParents = parents.ToArray();
+            DetachParents();
+            FilterGraphNode current = this;
+            for (int i = complex.Filters.Count - 1; i >= 0; i--) {
+                FilterGraphNode addedNode = new FilterGraphNode(complex.Filters[i]);
+                addedNode.AddParent(current);
+                current = addedNode;
+            }
+            foreach (FilterGraphNode parent in oldParents) {
+                parent.AddChild(current);
+            }
+            return current;
         }
 
         /// <inheritdoc/>

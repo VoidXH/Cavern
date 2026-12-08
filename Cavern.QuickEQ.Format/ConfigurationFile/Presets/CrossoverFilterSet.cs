@@ -147,9 +147,10 @@ namespace Cavern.Format.ConfigurationFile.Presets {
             for (int i = 0; i < groups.Length; i++) {
                 float freq = groups[i].frequency;
                 Filter lowpass = generator.GetLowpassOptimized(sampleRate, freq, filterLength);
-                FilterGraphNode node = new FilterGraphNode(lowpass);
-                node.AddChild(lowpassMix);
-                aggregators[freq] = node;
+                IFilterGraphNode root = file.GetSplitPointRoot(index, i);
+                FilterGraphNode lowpassNode = (FilterGraphNode)((FilterGraphNode)root).AddChild(lowpass, true);
+                lowpassNode.AddChild((FilterGraphNode)lowpassMix);
+                aggregators[freq] = lowpassNode;
             }
 
             (bool mixHere, float freq)[] mixing = generator.Mixing.Mixing;
@@ -161,9 +162,22 @@ namespace Cavern.Format.ConfigurationFile.Presets {
 
                 Filter highpass = generator.GetHighpassOptimized(sampleRate, freq, filterLength);
                 IFilterGraphNode root = file.GetSplitPointRoot(index, i);
-                root.AddBeforeChildren(highpass);
-                root.AddChild(aggregators[freq]);
+                FilterGraphNode rootOutput = RootOutputChannel(root);
+                FilterGraphNode highpassNode = (FilterGraphNode)((FilterGraphNode)root).AddChild(highpass, true);
+                highpassNode.AddChild(rootOutput);
             }
+        }
+
+        /// <summary>
+        /// Get the closing <see cref="OutputChannel"/> child of a root node.
+        /// </summary>
+        FilterGraphNode RootOutputChannel(IFilterGraphNode root) {
+            for (int i = 0; i < root.Children.Count; i++) {
+                if (root.Children[i].Filter is OutputChannel) {
+                    return (FilterGraphNode)root.Children[i];
+                }
+            }
+            throw new InvalidOperationException("Root node has no closing OutputChannel.");
         }
 
         /// <summary>
