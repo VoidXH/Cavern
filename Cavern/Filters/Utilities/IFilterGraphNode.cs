@@ -31,6 +31,11 @@ namespace Cavern.Filters.Utilities {
         /// </summary>
         IFilterGraphNode AddAfterParents(Filter filter);
 
+        /// <inheritdoc cref="AddAfterParents(Filter)"/>
+        /// <param name="filter">Filter to add.</param>
+        /// <param name="splitComplex">When true and <paramref name="filter"/> is a <see cref="ComplexFilter"/>, splits it into its individual filter stages.</param>
+        IFilterGraphNode AddAfterParents(Filter filter, bool splitComplex);
+
         /// <summary>
         /// Place a <see cref="FilterGraphNode"/> between this and the <see cref="Children"/>.
         /// </summary>
@@ -41,6 +46,11 @@ namespace Cavern.Filters.Utilities {
         /// </summary>
         IFilterGraphNode AddBeforeChildren(Filter filter);
 
+        /// <inheritdoc cref="AddBeforeChildren(Filter)"/>
+        /// <param name="filter">Filter to add.</param>
+        /// <param name="splitComplex">When true and <paramref name="filter"/> is a <see cref="ComplexFilter"/>, splits it into its individual filter stages.</param>
+        IFilterGraphNode AddBeforeChildren(Filter filter, bool splitComplex);
+
         /// <summary>
         /// Append a node to process this filter's result in the filter graph.
         /// </summary>
@@ -50,6 +60,11 @@ namespace Cavern.Filters.Utilities {
         /// Append a filter to process this filter's result in the filter graph and return the new node containing that filter.
         /// </summary>
         IFilterGraphNode AddChild(Filter filter);
+
+        /// <inheritdoc cref="AddChild(Filter)"/>
+        /// <param name="filter">Filter to add.</param>
+        /// <param name="splitComplex">When true and <paramref name="filter"/> is a <see cref="ComplexFilter"/>, splits it into its individual filter stages.</param>
+        IFilterGraphNode AddChild(Filter filter, bool splitComplex);
 
         /// <summary>
         /// Append multiple nodes to process this filter's result in the filter graph.
@@ -65,6 +80,11 @@ namespace Cavern.Filters.Utilities {
         /// Append a filter to process this filter's result in the filter graph and return the new node containing that filter.
         /// </summary>
         IFilterGraphNode AddParent(Filter filter);
+
+        /// <inheritdoc cref="AddParent(Filter)"/>
+        /// <param name="filter">Filter to add.</param>
+        /// <param name="splitComplex">When true and <paramref name="filter"/> is a <see cref="ComplexFilter"/>, splits it into its individual filter stages.</param>
+        IFilterGraphNode AddParent(Filter filter, bool splitComplex);
 
         /// <summary>
         /// Remove the connection of this node from the <paramref name="child"/>.

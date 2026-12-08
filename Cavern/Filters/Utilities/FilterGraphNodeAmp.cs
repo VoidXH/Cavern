@@ -91,6 +91,9 @@ namespace Cavern.Filters.Utilities {
         }
 
         /// <inheritdoc/>
+        public IFilterGraphNode AddAfterParents(Filter filter, bool splitComplex) => throw new NotSupportedException();
+
+        /// <inheritdoc/>
         public void AddBeforeChildren(IFilterGraphNode newChild) {
             TypeCheck(newChild);
             FilterGraphNode_AddBeforeChildren(handle, ((FilterGraphNodeAmp)newChild).handle);
@@ -103,6 +106,9 @@ namespace Cavern.Filters.Utilities {
         }
 
         /// <inheritdoc/>
+        public IFilterGraphNode AddBeforeChildren(Filter filter, bool splitComplex) => throw new NotSupportedException();
+
+        /// <inheritdoc/>
         public void AddChild(IFilterGraphNode child) {
             TypeCheck(child);
             FilterGraphNode_AddChild(handle, ((FilterGraphNodeAmp)child).handle);
@@ -113,6 +119,9 @@ namespace Cavern.Filters.Utilities {
             TypeCheck(filter);
             return new FilterGraphNodeAmp(FilterGraphNode_AddChildFilter(handle, ((FilterAmp)filter).Handle));
         }
+
+        /// <inheritdoc/>
+        public IFilterGraphNode AddChild(Filter filter, bool splitComplex) => throw new NotSupportedException();
 
         /// <inheritdoc/>
         public void AddChildren(IEnumerable<IFilterGraphNode> addedChildren) {
@@ -135,6 +144,9 @@ namespace Cavern.Filters.Utilities {
             TypeCheck(filter);
             return new FilterGraphNodeAmp(FilterGraphNode_AddParentFilter(handle, ((FilterAmp)filter).Handle));
         }
+
+        /// <inheritdoc/>
+        public IFilterGraphNode AddParent(Filter filter, bool splitComplex) => throw new NotSupportedException();
 
         /// <inheritdoc/>
         public void DetachChild(IFilterGraphNode child, bool mergeConnections) {

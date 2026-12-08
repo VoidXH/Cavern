@@ -117,10 +117,10 @@ namespace Cavern.Format.ConfigurationFile.Presets {
                 IFilterGraphNode lfeOutput = lfeInput.Children[0];
                 lowpassMix = lfeOutput.AddParent(new Gain(CrossoverGain)); // Final mixing gain
                 if (OnLFEInput != null) {
-                    lfeInput.AddBeforeChildren((Filter)OnLFEInput.Clone());
+                    lfeInput.AddBeforeChildren((Filter)OnLFEInput.Clone(), true);
                 }
                 if (OnEntireBass != null) {
-                    lfeOutput.AddAfterParents((Filter)OnEntireBass.Clone());
+                    lfeOutput.AddAfterParents((Filter)OnEntireBass.Clone(), true);
                 }
             } else {
                 FilterGraphNode lfeMerge = new FilterGraphNode(new BypassFilter("LFE merge"));
@@ -128,18 +128,18 @@ namespace Cavern.Format.ConfigurationFile.Presets {
                     IFilterGraphNode root = file.GetSplitPointRoot(index, outputs[i]);
                     root.AddBeforeChildren(lfeMerge);
                     if (OnLFEInput != null) {
-                        root.AddBeforeChildren((Filter)OnLFEInput.Clone());
+                        root.AddBeforeChildren((Filter)OnLFEInput.Clone(), true);
                     }
                 }
                 lowpassMix = new FilterGraphNode(new Gain(CrossoverGain + QMath.GainToDb(1 / MathF.Sqrt(outputs.Length))));
                 lfeMerge.AddParent(lowpassMix);
                 if (OnEntireBass != null) {
-                    lfeMerge.AddBeforeChildren((Filter)OnEntireBass.Clone());
+                    lfeMerge.AddBeforeChildren((Filter)OnEntireBass.Clone(), true);
                 }
             }
 
             if (OnCrossovered != null) {
-                lowpassMix.AddBeforeChildren((Filter)OnCrossovered.Clone());
+                lowpassMix.AddBeforeChildren((Filter)OnCrossovered.Clone(), true);
             }
 
             (float frequency, int[])[] groups = generator.CrossoverGroups;

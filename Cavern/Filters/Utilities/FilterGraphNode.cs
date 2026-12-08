@@ -54,8 +54,7 @@ namespace Cavern.Filters.Utilities {
             return node;
         }
 
-        /// <inheritdoc cref="AddAfterParents(Filter)"/>
-        /// <param name="splitComplex">When true and <paramref name="filter"/> is a <see cref="ComplexFilter"/>, splits it into its individual filter stages.</param>
+        /// <inheritdoc/>
         public IFilterGraphNode AddAfterParents(Filter filter, bool splitComplex) {
             if (!splitComplex || !(filter is ComplexFilter complex)) {
                 return AddAfterParents(filter);
@@ -93,8 +92,7 @@ namespace Cavern.Filters.Utilities {
             return node;
         }
 
-        /// <inheritdoc cref="AddBeforeChildren(Filter)"/>
-        /// <param name="splitComplex">When true and <paramref name="filter"/> is a <see cref="ComplexFilter"/>, splits it into its individual filter stages.</param>
+        /// <inheritdoc/>
         public IFilterGraphNode AddBeforeChildren(Filter filter, bool splitComplex) {
             if (!splitComplex || !(filter is ComplexFilter complex)) {
                 return AddBeforeChildren(filter);
@@ -124,7 +122,6 @@ namespace Cavern.Filters.Utilities {
         }
 
         /// <inheritdoc cref="AddChild(Filter)"/>
-        /// <param name="splitComplex">When true and <paramref name="filter"/> is a <see cref="ComplexFilter"/>, splits it into its individual filter stages.</param>
         public IFilterGraphNode AddChild(Filter filter, bool splitComplex) {
             if (!splitComplex || !(filter is ComplexFilter complex)) {
                 return AddChild(filter);
@@ -161,8 +158,7 @@ namespace Cavern.Filters.Utilities {
             return node;
         }
 
-        /// <inheritdoc cref="AddParent(Filter)"/>
-        /// <param name="splitComplex">When true and <paramref name="filter"/> is a <see cref="ComplexFilter"/>, splits it into its individual filter stages.</param>
+        /// <inheritdoc/>
         public IFilterGraphNode AddParent(Filter filter, bool splitComplex) {
             if (!splitComplex || !(filter is ComplexFilter complex)) {
                 return AddParent(filter);
