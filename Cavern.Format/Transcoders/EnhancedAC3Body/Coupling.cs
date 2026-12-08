@@ -109,9 +109,9 @@ namespace Cavern.Format.Transcoders {
                                 cplchexp[band] = extractor.Read(4);
                                 cplchmant[band] = extractor.Read(4);
                                 if (cplchexp[band] != 15) {
-                                    tcplco[band] = (cplchmant[band] + 16) << (15 - cplchexp[band] - mstrcplco[channel]);
+                                    tcplco[band] = (cplchmant[band] + 16) << 15 >> (cplchexp[band] + mstrcplco[channel]);
                                 } else {
-                                    tcplco[band] = cplchmant[band] << (1 - mstrcplco[channel]);
+                                    tcplco[band] = cplchmant[band] << 16 >> (cplchexp[band] + mstrcplco[channel]);
                                 }
                             }
                         }
