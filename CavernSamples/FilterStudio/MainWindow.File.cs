@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Xml;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -53,6 +54,8 @@ namespace FilterStudio {
                         type = ConfigurationFileType.CavernFilterStudio;
                     } else if (magicNumber == ConvolutionBoxFormatConfigurationFile.syncWord) {
                         type = ConfigurationFileType.ConvolutionBoxFormat;
+                    } else if (IsCavernFilterStudioConfigurationFile(file)) {
+                        type = ConfigurationFileType.CavernFilterStudio;
                     }
                 }
 
@@ -162,6 +165,24 @@ namespace FilterStudio {
                 } else {
                     Error((string)language["NChan"]);
                 }
+            }
+        }
+
+        /// <summary>
+        /// Check whether the stream starts with the Cavern Filter Studio configuration file XML root element.
+        /// Rewinds the stream to its original position when done.
+        /// </summary>
+        /// <param name="file">File stream positioned at the beginning of the file</param>
+        /// <returns>True if the file is a Cavern Filter Studio configuration file.</returns>
+        static bool IsCavernFilterStudioConfigurationFile(FileStream file) {
+            long position = file.Position;
+            try {
+                file.Position = 0;
+                using XmlReader reader = XmlReader.Create(file);
+                reader.MoveToContent();
+                return reader.NodeType == XmlNodeType.Element && reader.Name == nameof(CavernFilterStudioConfigurationFile);
+            } finally {
+                file.Position = position;
             }
         }
     }
