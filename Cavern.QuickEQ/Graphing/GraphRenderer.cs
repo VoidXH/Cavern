@@ -189,7 +189,7 @@ namespace Cavern.QuickEQ.Graphing {
         /// <summary>
         /// Add a curve with an ARGB color, with the option not to draw it instantly.
         /// </summary>
-        RenderedCurve AddCurve(Equalizer curve, uint color, bool redraw) {
+        protected RenderedCurve AddCurve(Equalizer curve, uint color, bool redraw) {
             RenderedCurve entry = new RenderedCurve(curve, this) {
                 Color = color
             };

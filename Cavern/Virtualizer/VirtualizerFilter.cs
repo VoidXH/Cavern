@@ -108,7 +108,7 @@ namespace Cavern.Virtualizer {
             Channel[] source = Listener.Channels;
             for (int i = 0; i < source.Length; i++) {
                 if (source[i].X == 0 || source[i].LFE) {
-                    channels.Add(new VirtualChannel(source[i].X, source[i].Y));
+                    channels.Add(new VirtualChannel(source[i].X, source[i].Y, source[i].LFE));
                 } else {
                     throw new NonGroundChannelPresentException();
                 }
@@ -147,8 +147,8 @@ namespace Cavern.Virtualizer {
             centerDelay = new Delay(.0075f, FilterSampleRate);
             Channel[] newChannels = new Channel[SpatialChannels.Length];
             for (int channel = 0; channel < SpatialChannels.Length; channel++) {
-                newChannels[channel] = new Channel(SpatialChannels[channel].x, SpatialChannels[channel].y);
-                if (SpatialChannels[channel].x == 0) {
+                newChannels[channel] = new Channel(SpatialChannels[channel].x, SpatialChannels[channel].y, SpatialChannels[channel].LFE);
+                if (SpatialChannels[channel].x == 0 && !SpatialChannels[channel].LFE) {
                     if (SpatialChannels[channel].y == 0) {
                         center = channel;
                     } else if (SpatialChannels[channel].y == -45) {

@@ -192,11 +192,11 @@ namespace Cavern.Format.Transcoders {
         /// Reverts the state to one created with <see cref="CreateEncodeBackup"/>.
         /// </summary>
         public void RestoreEncodeBackup(EnhancedAC3Body backup) {
-            Array.Copy(cplcoe, backup.cplcoe, cplcoe.Length);
+            Array.Copy(backup.cplcoe, cplcoe, cplcoe.Length);
             ecplinu = backup.ecplinu;
-            Array.Copy(firstcplcos, backup.firstcplcos, firstcplcos.Length);
+            Array.Copy(backup.firstcplcos, firstcplcos, firstcplcos.Length);
             firstcplleak = backup.firstcplleak;
-            Array.Copy(firstspxcos, backup.firstspxcos, firstspxcos.Length);
+            Array.Copy(backup.firstspxcos, firstspxcos, firstspxcos.Length);
             phsflginu = backup.phsflginu;
         }
 

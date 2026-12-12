@@ -36,11 +36,22 @@ namespace Cavern.Virtualizer {
         public bool active;
 
         /// <summary>
+        /// This channel carries only Low Frequency Effects.
+        /// </summary>
+        public bool LFE;
+
+        /// <summary>
         /// Constructs a virtual channel with disabled virtualization.
         /// </summary>
-        public VirtualChannel(float x, float y) {
+        public VirtualChannel(float x, float y) : this(x, y, false) { }
+
+        /// <summary>
+        /// Constructs a virtual channel with disabled virtualization.
+        /// </summary>
+        public VirtualChannel(float x, float y, bool LFE) {
             this.x = x;
             this.y = y;
+            this.LFE = LFE;
             active = false;
             Crossover = null;
             Filter = null;
@@ -49,9 +60,16 @@ namespace Cavern.Virtualizer {
         /// <summary>
         /// Constructs a virtualizable channel with impulse responses for both ears.
         /// </summary>
-        public VirtualChannel(float x, float y, float[] leftEarIR, float[] rightEarIR, int sampleRate, float crossoverFrequency) {
+        public VirtualChannel(float x, float y, float[] leftEarIR, float[] rightEarIR, int sampleRate, float crossoverFrequency) :
+            this(x, y, leftEarIR, rightEarIR, sampleRate, crossoverFrequency, false) { }
+
+        /// <summary>
+        /// Constructs a virtualizable channel with impulse responses for both ears.
+        /// </summary>
+        public VirtualChannel(float x, float y, float[] leftEarIR, float[] rightEarIR, int sampleRate, float crossoverFrequency, bool LFE) {
             this.x = x;
             this.y = y;
+            this.LFE = LFE;
             active = true;
             Crossover = new Crossover(sampleRate, crossoverFrequency);
             Filter = new DualConvolver(leftEarIR, rightEarIR, y % 180 > 0 ? GetDelay(y % 180) : 0, y < 0 ? GetDelay(-y) : 0);
@@ -139,7 +157,7 @@ namespace Cavern.Virtualizer {
                     // For the LFE, use the center's impulses, otherwise the LFE would be an overriding channel at the same position,
                     // and this would cut off high frequencies
                     MultichannelWaveform split = !prototype.LFE ? splits[i] : splits[i - 1];
-                    result[i] = new VirtualChannel(prototype.X, prototype.Y, split[0], split[1], sampleRate, crossoverFrequency);
+                    result[i] = new VirtualChannel(prototype.X, prototype.Y, split[0], split[1], sampleRate, crossoverFrequency, prototype.LFE);
                 }
                 return result;
             }

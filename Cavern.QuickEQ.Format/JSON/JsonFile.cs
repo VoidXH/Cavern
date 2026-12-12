@@ -149,10 +149,9 @@ namespace Cavern.Format.JSON {
                     while (offset < source.Length) {
                         list.Add(ParseValue(ref source, ref offset));
                         SkipWhitespace(ref source, ref offset);
-                        if (source[offset] == ']') {
+                        offset++;
+                        if (source[offset - 1] == ']') {
                             return list.ToArray();
-                        } else {
-                            offset++;
                         }
                     }
                     return list.ToArray();
@@ -164,7 +163,7 @@ namespace Cavern.Format.JSON {
                     }
                     return result;
                 default:
-                    string value = ParseUntil(ref source, ref offset, ',', ']', '}');
+                    string value = ParseUntil(ref source, ref offset, ',', ']', '}').Trim();
                     if (int.TryParse(value, out int intValue)) {
                         return intValue;
                     } else if (double.TryParse(value, NumberStyles.Any, CultureInfo.InvariantCulture, out double doubleValue)) {

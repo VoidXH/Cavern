@@ -1,4 +1,5 @@
-﻿using System.Runtime.CompilerServices;
+﻿using System;
+using System.Runtime.CompilerServices;
 
 namespace Cavern.QuickEQ.Graphing.Overlays {
     /// <summary>
@@ -27,10 +28,12 @@ namespace Cavern.QuickEQ.Graphing.Overlays {
 
         /// <inheritdoc/>
         public override void DrawOn(DrawableMeasurement target) {
-            DrawRow(target, 0, Width, color);
-            DrawRow(target, target.Height - Width, Width, color);
-            DrawColumn(target, 0, Width, color);
-            DrawColumn(target, target.Width - Width, Width, color);
+            int safeWidth = Math.Min(Width, target.Width);
+            int safeHeight = Math.Min(Width, target.Height);
+            DrawRow(target, 0, safeHeight, color);
+            DrawRow(target, target.Height - safeWidth, safeHeight, color);
+            DrawColumn(target, 0, safeWidth, color);
+            DrawColumn(target, target.Width - safeWidth, safeWidth, color);
         }
 
         /// <summary>

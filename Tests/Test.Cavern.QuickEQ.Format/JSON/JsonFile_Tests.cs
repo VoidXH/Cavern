@@ -59,6 +59,37 @@ public class JsonFile_Tests {
         Assert.AreEqual("John", data["Y"]);
     }
 
+    /// <summary>
+    /// Tests if nested arrays are parsed successfully, without the inner array ending the outer one.
+    /// </summary>
+    [TestMethod, Timeout(1000)]
+    public void TestNestedArray() {
+        JsonFile parsed = new JsonFile(nestedArray);
+        object[] rows = (object[])parsed["matrix"];
+
+        Assert.AreEqual(2, rows.Length);
+        object[] firstRow = (object[])rows[0];
+        Assert.AreEqual(2, firstRow.Length);
+        Assert.AreEqual(1, ((JsonFile)firstRow[0])["in"]);
+        Assert.AreEqual(2, ((JsonFile)firstRow[1])["out"]);
+        object[] secondRow = (object[])rows[1];
+        Assert.AreEqual(2, secondRow.Length);
+        Assert.AreEqual(2, ((JsonFile)secondRow[0])["in"]);
+        Assert.AreEqual(2, ((JsonFile)secondRow[1])["out"]);
+        // The keys after the nested array must still be parsed
+        Assert.AreEqual("end", parsed["after"]);
+    }
+
+    /// <summary>
+    /// Tests if a boolean or null that is the last value in an object is parsed correctly despite trailing whitespace.
+    /// </summary>
+    [TestMethod, Timeout(1000)]
+    public void TestTrailingValueWhitespace() {
+        JsonFile parsed = new JsonFile(trailingValue);
+        Assert.IsNull(((JsonFile)parsed["a"])["null_last"]);
+        Assert.IsTrue((bool)((JsonFile)parsed["b"])["bool_last"]);
+    }
+
 
     /// <summary>
     /// Test JSON for basic operations.
@@ -69,4 +100,14 @@ public class JsonFile_Tests {
     /// Test JSON for object array tests.
     /// </summary>
     const string objectArray = "{ \"objects\": [ { \"id\": 1, \"name\": \"First\" }, { \"id\": 2, \"name\": \"Second\" }, { \"id\": 3, \"name\": \"Third\" } ] }";
+
+    /// <summary>
+    /// Test JSON for nested array tests.
+    /// </summary>
+    const string nestedArray = "{ \"matrix\": [ [ { \"in\": 1, \"out\": 1 }, { \"in\": 1, \"out\": 2 } ], [ { \"in\": 2, \"out\": 1 }, { \"in\": 2, \"out\": 2 } ] ], \"after\": \"end\" }";
+
+    /// <summary>
+    /// Test JSON for trailing value tests.
+    /// </summary>
+    const string trailingValue = "{ \"a\": { \"null_last\": null }, \"b\": { \"bool_last\": true } }";
 }

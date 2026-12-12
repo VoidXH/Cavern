@@ -76,8 +76,8 @@ namespace Cavern.Format.Renderers {
         /// Parse an E-AC-3 decoder to a renderer.
         /// </summary>
         public EnhancedAC3Renderer(EnhancedAC3Decoder stream) : base(stream) {
-            inputMatrix = ChannelPrototype.GetStandardMatrix(stream.ChannelCount);
             outputMatrix = stream.GetChannels();
+            inputMatrix = outputMatrix;
 
             // Object-based rendering
             if (HasObjects = stream.Extensions.HasObjects) {

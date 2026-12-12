@@ -17,12 +17,48 @@ public partial class GraphRendererControl : UserControl {
     /// <summary>
     /// The background of the displayed graph.
     /// </summary>
-    public GraphOverlay Overlay { get; set; } = new LogScaleGrid(2, 1, 0xFF000000, 9);
+    public GraphOverlay Overlay {
+        get => overlay;
+        set {
+            overlay = value;
+            InvalidateSettings(!DummyRenderer);
+        }
+    }
+    GraphOverlay overlay = new LogScaleGrid(2, 1, 0xFF000000, 9);
+
+    /// <summary>
+    /// Difference between the top and bottom of the graph in decibels.
+    /// </summary>
+    public float DynamicRange {
+        get => dynamicRange;
+        set {
+            dynamicRange = value;
+            InvalidateSettings(!DummyRenderer);
+        }
+    }
+    float dynamicRange = 50;
+
+    /// <summary>
+    /// Value at the top of the graph in decibels.
+    /// </summary>
+    public float Peak {
+        get => peak;
+        set {
+            peak = value;
+            InvalidateSettings(!DummyRenderer);
+        }
+    }
+    float peak = 25;
 
     /// <summary>
     /// Cavern's internal graph rendering engine.
     /// </summary>
-    protected GraphRenderer Renderer { get; private set; } = new(1, 1); // Placeholder for initialization, initial invalidation updates it
+    protected GraphRenderer Renderer { get; private set; }
+
+    /// <summary>
+    /// The renderer should not be redrawn, because we're in the initial dummy stage for initialization.
+    /// </summary>
+    protected bool DummyRenderer => Renderer.Width == 1 && Renderer.Height == 1;
 
     /// <summary>
     /// All displayed curves referencing the current <see cref="Renderer"/>, with their legend names.
@@ -42,20 +78,12 @@ public partial class GraphRendererControl : UserControl {
     bool showLegend;
 
     /// <summary>
-    /// Create the renderer of a given size, used on initialization and resize. Overridable to use a derived renderer type.
-    /// </summary>
-    /// <param name="width">Width in pixels.</param>
-    /// <param name="height">Height in pixels.</param>
-    protected virtual GraphRenderer CreateRenderer(int width, int height) => new(width, height) {
-        DynamicRange = 50,
-        Peak = 25,
-        Overlay = Overlay
-    };
-
-    /// <summary>
     /// Displays one or more <see cref="Equalizer"/> filters.
     /// </summary>
-    public GraphRendererControl() => InitializeComponent();
+    public GraphRendererControl() {
+        InitializeComponent();
+        Renderer = CreateRenderer(1, 1);
+    }
 
     /// <summary>
     /// Add a curve with an ARGB color.
@@ -89,6 +117,7 @@ public partial class GraphRendererControl : UserControl {
     /// </summary>
     public void Normalize() {
         Renderer.Normalize();
+        Peak = Renderer.Peak;
         InvalidateImage();
     }
 
@@ -113,7 +142,26 @@ public partial class GraphRendererControl : UserControl {
     /// <summary>
     /// Update the displayed graph when a curve was added, changed, or removed.
     /// </summary>
-    public void InvalidateImage() => image.Source = Renderer.ToBitmapSource();
+    protected void InvalidateImage() => image.Source = Renderer.ToBitmapSource();
+
+    /// <summary>
+    /// Create the renderer of a given size, used on initialization and resize. Overridable to use a derived renderer type.
+    /// </summary>
+    /// <param name="width">Width in pixels.</param>
+    /// <param name="height">Height in pixels.</param>
+    protected virtual GraphRenderer CreateRenderer(int width, int height) => new GraphRenderer(width, height);
+
+    /// <summary>
+    /// Update the graphing settings and optionally <paramref name="redraw"/> the graph.
+    /// </summary>
+    protected virtual void InvalidateSettings(bool redraw) {
+        Renderer.DynamicRange = DynamicRange;
+        Renderer.Peak = Peak;
+        Renderer.Overlay = Overlay; // Keep it last, or renders on every setting assignment
+        if (redraw) {
+            Invalidate();
+        }
+    }
 
     /// <summary>
     /// Keep the graph's size at the control resolution.
@@ -121,6 +169,7 @@ public partial class GraphRendererControl : UserControl {
     protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo) {
         base.OnRenderSizeChanged(sizeInfo);
         Renderer = CreateRenderer((int)(sizeInfo.NewSize.Width + .5), (int)(sizeInfo.NewSize.Height + .5));
+        InvalidateSettings(false);
         for (int i = 0, c = curves.Count; i < c; i++) {
             (RenderedCurve curve, string name) = curves[i];
             curves[i] = (Renderer.AddCurve(curve.Curve, curve.Color), name);

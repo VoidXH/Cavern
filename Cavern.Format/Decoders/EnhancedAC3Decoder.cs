@@ -82,6 +82,7 @@ namespace Cavern.Format.Decoders {
         public ReferenceChannel[] GetChannels() {
             ReferenceChannel[] result = new ReferenceChannel[outputs.Count];
             outputs.Keys.CopyTo(result, 0);
+            Array.Sort(result);
             return result;
         }
 

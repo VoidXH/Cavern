@@ -33,7 +33,11 @@ namespace Cavern.QuickEQ.Graphing.Overlays {
         public override void DrawBehind(DrawableMeasurement target) {
             float gap = (float)target.Height / (ySteps + 1);
             for (int y = 1; y <= ySteps; y++) {
-                DrawRow(target, QMath.RoundToInt(y * gap), gridWidth, color);
+                int pos = QMath.RoundToInt(y * gap);
+                if (pos >= target.Height) {
+                    break;
+                }
+                DrawRow(target, pos, gridWidth, color);
             }
 
             float logStart = MathF.Log10(target.StartFrequency),
