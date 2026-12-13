@@ -143,14 +143,15 @@ namespace Cavern.Format.ConfigurationFile.Presets {
             }
 
             (float frequency, int[])[] groups = generator.CrossoverGroups;
-            Dictionary<float, FilterGraphNode> aggregators = new Dictionary<float, FilterGraphNode>();
             for (int i = 0; i < groups.Length; i++) {
                 float freq = groups[i].frequency;
-                Filter lowpass = generator.GetLowpassOptimized(sampleRate, freq, filterLength);
-                IFilterGraphNode root = file.GetSplitPointRoot(index, i);
-                FilterGraphNode lowpassNode = (FilterGraphNode)((FilterGraphNode)root).AddChild(lowpass, true);
-                lowpassNode.AddChild((FilterGraphNode)lowpassMix);
-                aggregators[freq] = lowpassNode;
+                int[] channels = groups[i].Item2;
+                for (int j = 0; j < channels.Length; j++) {
+                    Filter lowpass = (Filter)generator.GetLowpassOptimized(sampleRate, freq, filterLength).Clone();
+                    IFilterGraphNode root = file.GetSplitPointRoot(index, channels[j]);
+                    FilterGraphNode lowpassNode = (FilterGraphNode)((FilterGraphNode)root).AddChild(lowpass, true);
+                    lowpassNode.AddChild((FilterGraphNode)lowpassMix);
+                }
             }
 
             (bool mixHere, float freq)[] mixing = generator.Mixing.Mixing;
@@ -163,6 +164,7 @@ namespace Cavern.Format.ConfigurationFile.Presets {
                 Filter highpass = generator.GetHighpassOptimized(sampleRate, freq, filterLength);
                 IFilterGraphNode root = file.GetSplitPointRoot(index, i);
                 FilterGraphNode rootOutput = RootOutputChannel(root);
+                root.DetachChild(rootOutput, false);
                 FilterGraphNode highpassNode = (FilterGraphNode)((FilterGraphNode)root).AddChild(highpass, true);
                 highpassNode.AddChild(rootOutput);
             }

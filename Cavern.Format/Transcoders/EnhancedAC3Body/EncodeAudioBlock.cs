@@ -85,9 +85,9 @@ namespace Cavern.Format.Transcoders {
             // Exponents for LFE channel
             if (header.LFE && lfeexpstr[block]) {
                 int[] lfeexps = lfeAllocation.groupedExponents;
-                planter.Write(lfeexps[0], 4);
+                planter.Write(lfeAllocation.absoluteExponent, 4);
+                planter.Write(lfeexps[0], 7);
                 planter.Write(lfeexps[1], 7);
-                planter.Write(lfeexps[2], 7);
             }
 
             // Bit allocation parametric information

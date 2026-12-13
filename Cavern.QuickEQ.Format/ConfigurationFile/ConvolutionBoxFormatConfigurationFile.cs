@@ -21,8 +21,13 @@ namespace Cavern.Format.ConfigurationFile {
         /// </summary>
         public static readonly int syncWord = 0x4D464243;
 
+        /// <summary>
+        /// File extension of Convolution Box Format configuration files. No dot before the extension.
+        /// </summary>
+        public static string Extension => "cbf";
+
         /// <inheritdoc/>
-        public override string FileExtension => "cbf";
+        public override string FileExtension => Extension;
 
         /// <summary>
         /// Sample rate of the convolution filters used.

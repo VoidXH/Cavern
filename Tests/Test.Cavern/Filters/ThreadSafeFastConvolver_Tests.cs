@@ -176,7 +176,6 @@ public class ThreadSafeFastConvolver_Tests {
     [TestMethod, Timeout(1000)]
     public void LargeDiracDeltaMultiBlock() => CavernAmpTest.Run(() => {
         const int impulseLength = 16384;
-        const int signalLength = 32768;
         float[] largeDirac = Generators.DiracDelta(impulseLength);
         float[] signal = WaveformGenerator.Sine(1, impulseLength);
         float[] expected = (float[])signal.Clone();

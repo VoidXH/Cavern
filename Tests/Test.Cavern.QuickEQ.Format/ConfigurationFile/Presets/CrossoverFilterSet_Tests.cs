@@ -1,12 +1,11 @@
-using System.Collections.Generic;
-using System.Linq;
-
+using Cavern.Channels;
 using Cavern.Filters;
 using Cavern.Filters.Utilities;
 using Cavern.Format.ConfigurationFile;
 using Cavern.Format.ConfigurationFile.Presets;
 using Cavern.QuickEQ.Crossover;
 using Cavern.QuickEQ.Crossover.Enums;
+using Cavern.Utilities;
 
 using Test.Cavern.QuickEQ.Consts;
 using Test.Cavern.QuickEQ.Format.Consts;
@@ -145,7 +144,35 @@ public class CrossoverFilterSet_Tests {
         Lowpass[] lowpasses = graph.Where(x => x.Filter is Lowpass).Select(x => (Lowpass)x.Filter).ToArray();
         Highpass[] highpasses = graph.Where(x => x.Filter is Highpass).Select(x => (Highpass)x.Filter).ToArray();
 
-        Assert.AreEqual(2, lowpasses.Length, "Expected exactly 2 lowpass stages in the graph.");
+        Assert.AreEqual(10, lowpasses.Length, "Expected 5 mains × 2 lowpass stages in the graph.");
         Assert.AreEqual(10, highpasses.Length, "Expected 5 mains × 2 highpass stages in the graph.");
+    }
+
+    /// <summary>
+    /// Tests that non-LFE inputs reach their own and an LFE output.
+    /// </summary>
+    [TestMethod, Timeout(1000)]
+    public void NonLFEInputsReachLFEAndOwnOutput() {
+        Xover crossover = Crossovers.Basic5_1;
+        CrossoverDescription mixing = crossover.Mixing;
+        CrossoverFilterSet set = FilterTestPre(crossover);
+        CavernFilterStudioConfigurationFile config = new(string.Empty, mixing.Channels);
+        set.Add(config, 0);
+
+        HashSet<int> lfeIndices = [.. mixing.GetOutputs()];
+        ReferenceChannel[] lfeChannels = mixing.GetOutputs().SelectArray(lfeIndex => ((InputChannel)config.InputChannels[lfeIndex].root.Filter).Channel);
+
+        (string name, IFilterGraphNode root)[] inputs = config.InputChannels;
+        for (int i = 0; i < inputs.Length; i++) {
+            if (lfeIndices.Contains(i)) {
+                continue;
+            }
+
+            ReferenceChannel inputChannel = ((InputChannel)inputs[i].root.Filter).Channel;
+            HashSet<IFilterGraphNode> map = FilterGraphNodeUtils.MapGraph([inputs[i].root]);
+
+            Assert.IsTrue(map.Any(x => x.Filter is OutputChannel outCh && outCh.Channel == inputChannel), $"{inputChannel} does not reach its own output.");
+            Assert.IsTrue(map.Any(x => x.Filter is OutputChannel outCh && Array.IndexOf(lfeChannels, outCh.Channel) >= 0), $"{inputChannel} does not reach the LFE output.");
+        }
     }
 }

@@ -16,8 +16,13 @@ namespace Cavern.Format.ConfigurationFile {
     /// Parsed single Equalizer APO configuration file.
     /// </summary>
     public sealed partial class EqualizerAPOConfigurationFile : ConfigurationFile {
+        /// <summary>
+        /// File extension of Equalizer APO configuration files. No dot before the extension.
+        /// </summary>
+        public static string Extension => "txt";
+
         /// <inheritdoc/>
-        public override string FileExtension => "txt";
+        public override string FileExtension => Extension;
 
         /// <summary>
         /// Convert an<paramref name="other"/> configuration file to Equalizer APO's format.

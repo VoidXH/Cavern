@@ -17,8 +17,13 @@ namespace Cavern.Format.ConfigurationFile {
     /// Cavern Filter Studio's own export format for full grouped filter pipelines.
     /// </summary>
     public sealed class CavernFilterStudioConfigurationFile : ConfigurationFile {
+        /// <summary>
+        /// File extension of Cavern Filter Studio configuration files. No dot before the extension.
+        /// </summary>
+        public static string Extension => "cfs";
+
         /// <inheritdoc/>
-        public override string FileExtension => "cfs";
+        public override string FileExtension => Extension;
 
         /// <summary>
         /// Convert an<paramref name="other"/> configuration file to Cavern's format.

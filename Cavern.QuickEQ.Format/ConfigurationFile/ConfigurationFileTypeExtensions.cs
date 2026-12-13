@@ -15,5 +15,15 @@ namespace Cavern.Format.ConfigurationFile {
             ConfigurationFileType.EqualizerAPO => "Equalizer APO",
             _ => throw new NotSupportedException()
         };
+
+        /// <summary>
+        /// Get the file extension of the given configuration file type. No dot before the extension.
+        /// </summary>
+        public static string GetExtension(this ConfigurationFileType type) => type switch {
+            ConfigurationFileType.CavernFilterStudio => CavernFilterStudioConfigurationFile.Extension,
+            ConfigurationFileType.ConvolutionBoxFormat => ConvolutionBoxFormatConfigurationFile.Extension,
+            ConfigurationFileType.EqualizerAPO => EqualizerAPOConfigurationFile.Extension,
+            _ => throw new NotSupportedException()
+        };
     }
 }
