@@ -25,7 +25,7 @@ public sealed class FormatCommand : Command {
             InProgressError(app, "format");
         }
 
-        ExportFormat[] formats = ExportFormat.GetFormats();
+        ExportFormat[] formats = ExportFormat.GetFormats(app.RenderingSettings);
         for (int i = 0; i < formats.Length; i++) {
             if (args[offset].Equals(formats[i].Codec.ToString(), StringComparison.OrdinalIgnoreCase) ||
                 args[offset].Equals(formats[i].FFName, StringComparison.OrdinalIgnoreCase)) {

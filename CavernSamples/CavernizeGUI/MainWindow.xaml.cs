@@ -92,7 +92,7 @@ public partial class MainWindow : Window {
         languages.Items.Add(testLanguage);
 #endif
 
-        ExportFormat[] formats = ExportFormat.GetFormats();
+        ExportFormat[] formats = ExportFormat.GetFormats(RenderingSettings);
         audio.ItemsSource = formats;
         audio.SelectedIndex = Math.Clamp(Settings.Default.outputCodec + 2, 0, formats.Length);
 

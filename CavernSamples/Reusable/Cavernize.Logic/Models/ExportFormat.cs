@@ -1,5 +1,6 @@
 ﻿using Cavern.Format.Common;
 
+using Cavernize.Logic.CavernSettings;
 using Cavernize.Logic.Language;
 
 namespace Cavernize.Logic.Models;
@@ -7,7 +8,7 @@ namespace Cavernize.Logic.Models;
 /// <summary>
 /// A supported export format with mapping to FFmpeg.
 /// </summary>
-public sealed class ExportFormat(Codec codec, string ffName, int maxChannels, string description) {
+public abstract class ExportFormat(Codec codec, int maxChannels, string description) {
     /// <summary>
     /// Cavern-compatible marking of the format.
     /// </summary>
@@ -16,7 +17,7 @@ public sealed class ExportFormat(Codec codec, string ffName, int maxChannels, st
     /// <summary>
     /// Name of the format in FFmpeg.
     /// </summary>
-    public string FFName { get; } = ffName;
+    public abstract string FFName { get; }
 
     /// <summary>
     /// Maximum channel count of the format, either limited by the format itself or any first or third party integration.
@@ -36,24 +37,19 @@ public sealed class ExportFormat(Codec codec, string ffName, int maxChannels, st
     /// <summary>
     /// Get all supported export formats in the user's <paramref name="language"/>.
     /// </summary>
-    public static ExportFormat[] GetFormats() {
+    public static ExportFormat[] GetFormats(RenderingSettings settings) {
         IReadOnlyDictionary<Codec, string> strings = TrackStrings.Active.ExportFormats;
-        return formats ??= [
-            new ExportFormat(Codec.AC3, "ac3", 6, strings[Codec.AC3]),
-            new ExportFormat(Codec.EnhancedAC3, "eac3", 8, strings[Codec.EnhancedAC3]),
-            new ExportFormat(Codec.Opus, "libopus", 64, strings[Codec.Opus]),
-            new ExportFormat(Codec.FLAC, "flac", 8, strings[Codec.FLAC]),
-            new ExportFormat(Codec.PCM_LE, "pcm_s16le", 64, strings[Codec.PCM_LE]),
-            new ExportFormat(Codec.PCM_Float, "pcm_f32le", 64, strings[Codec.PCM_Float]),
-            new ExportFormat(Codec.ADM_BWF, string.Empty, 128, strings[Codec.ADM_BWF]),
-            new ExportFormat(Codec.ADM_BWF_Atmos, string.Empty, 128, strings[Codec.ADM_BWF_Atmos]),
-            new ExportFormat(Codec.DAMF, string.Empty, 128, strings[Codec.DAMF]),
-            new ExportFormat(Codec.LimitlessAudio, string.Empty, int.MaxValue, strings[Codec.LimitlessAudio]),
+        return [
+            new SimpleExportFormat(Codec.AC3, "ac3", 6, strings[Codec.AC3]),
+            new SimpleExportFormat(Codec.EnhancedAC3, "eac3", 8, strings[Codec.EnhancedAC3]),
+            new SimpleExportFormat(Codec.Opus, "libopus", 64, strings[Codec.Opus]),
+            new SimpleExportFormat(Codec.FLAC, "flac", 8, strings[Codec.FLAC]),
+            new PCMIntegerExportFormat(settings, strings[Codec.PCM_LE]),
+            new SimpleExportFormat(Codec.PCM_Float, "pcm_f32le", 64, strings[Codec.PCM_Float]),
+            new SimpleExportFormat(Codec.ADM_BWF, string.Empty, 128, strings[Codec.ADM_BWF]),
+            new SimpleExportFormat(Codec.ADM_BWF_Atmos, string.Empty, 128, strings[Codec.ADM_BWF_Atmos]),
+            new SimpleExportFormat(Codec.DAMF, string.Empty, 128, strings[Codec.DAMF]),
+            new SimpleExportFormat(Codec.LimitlessAudio, string.Empty, int.MaxValue, strings[Codec.LimitlessAudio]),
         ];
     }
-
-    /// <summary>
-    /// Cache for <see cref="Formats"/>, allocated on the first call.
-    /// </summary>
-    static ExportFormat[] formats;
 }
