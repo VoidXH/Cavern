@@ -95,7 +95,7 @@ namespace EQAPOtoFIR {
         /// Handle MQX export.
         /// </summary>
         void ExportMQX(SaveFileDialog saver, Func<EqualizedChannel, BiquadFilter[]> getter, int sampleRate) {
-            MultEQXFilterSet set = new MultEQXFilterSet(result.Length, sampleRate);
+            MultEQXIIRFilterSet set = new MultEQXIIRFilterSet(result.Length, sampleRate);
             for (int channel = 0; channel < result.Length; channel++) {
                 set.SetupChannel(EqualizerAPOUtils.GetReferenceChannel(result[channel].Name), getter(result[channel]));
             }

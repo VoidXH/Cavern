@@ -27,7 +27,7 @@ public class Program : ICavernizeApp {
     public CavernizeTrack SelectedTrack { get; set; }
 
     /// <inheritdoc/>
-    public ExportFormat ExportFormat { get; set; } = new(Codec.PCM_LE, null, short.MaxValue, null);
+    public ExportFormat ExportFormat { get; set; } = new PCMIntegerExportFormat(new RenderingSettings(), null);
 
     /// <inheritdoc/>
     public RenderTarget RenderTarget { get; set; } = new(null, ChannelPrototype.ref512);
