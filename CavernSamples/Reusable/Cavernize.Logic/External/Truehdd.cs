@@ -84,6 +84,7 @@ public class Truehdd : ExternalConverter {
         tempTrack = Path.Combine(folder, tempFile);
         if (needTempTrack) {
             UpdateStatusMessage(language["PrgRB"]);
+            source.Track.Source.Seek(0);
             using ExtractTrackFromContainer extractor = new(source.Track, File.OpenWrite(tempTrack));
             while (extractor.Process()) {
                 // Extraction in progress
