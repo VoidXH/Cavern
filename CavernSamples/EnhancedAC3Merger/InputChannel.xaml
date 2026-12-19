@@ -16,6 +16,7 @@
                 ToolTip="Uses the file opened the last time clicking another channel's &quot;Open file&quot; button."/>
         <TextBlock Margin="240,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Width="55"
                    TextAlignment="Right" Text="Channel:" TextWrapping="Wrap"/>
-        <ComboBox x:Name="channelIndex" Margin="300,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Width="100"/>
+        <ComboBox x:Name="channelIndex" Margin="300,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Width="100"
+                  SelectionChanged="ChannelChanged"/>
     </Grid>
 </UserControl>

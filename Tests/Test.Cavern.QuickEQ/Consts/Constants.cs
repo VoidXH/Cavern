@@ -29,7 +29,7 @@ static class Constants {
     /// <summary>
     /// A full range speaker measurement in impulse response format.
     /// </summary>
-    internal static readonly string fullRange1 = Path.Combine(testData, "IRs", "FL IR 1.wav");
+    internal static readonly string fullRange1 = Path.Combine(Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..")), "TestData", "Codecs", "PCM", "IRs", "FL IR 1.wav");
 
     /// <summary>
     /// Equalizer with a 400 Hz wide triangle peak of 6 dB at 500 Hz.

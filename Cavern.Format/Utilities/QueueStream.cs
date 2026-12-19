@@ -50,22 +50,18 @@ namespace Cavern.Format.Utilities {
 
         /// <inheritdoc/>
         public override int Read(byte[] buffer, int offset, int count) {
-            int read = 0;
-            while (read < count) {
-                lock (queue) {
-                    int readUntil = Math.Min(read + queue.Count, count);
-                    for (; read < readUntil; read++) {
-                        buffer[offset + read] = queue.Dequeue();
-                    }
-                }
-            }
-
+            dataAvailable.Wait();
+            int read;
             lock (queue) {
+                read = Math.Min(queue.Count, count);
+                for (int i = 0; i < read; i++) {
+                    buffer[offset + i] = queue.Dequeue();
+                }
                 if (queue.Count == 0) {
                     dataAvailable.Reset();
                 }
             }
-            return count;
+            return read;
         }
 
         /// <inheritdoc/>

@@ -16,7 +16,7 @@ public class ThreadSafeFastConvolver_Tests {
     /// </summary>
     [TestMethod, Timeout(1000)]
     public void Basic() => CavernAmpTest.Run(() => {
-        float[] dirac = [1, 0, 0, 0];
+        float[] dirac = WaveformGenerator.DiracDelta(4);
         float[] step = [1, .75f, .5f, 2];
         new ThreadSafeFastConvolver(step).Process(dirac);
         CollectionAssert.AreEqual(step, dirac);
@@ -42,7 +42,7 @@ public class ThreadSafeFastConvolver_Tests {
     [TestMethod, Timeout(1000)]
     public void MultiBlock() => CavernAmpTest.Run(() => {
         float[] impulse = [1, .5f];
-        float[] signal = [1, 0, 0, 0, 0, 0];
+        float[] signal = WaveformGenerator.DiracDelta(6);
         float[] expected = Convolver.Convolve(signal, impulse);
         new ThreadSafeFastConvolver(impulse).Process(signal);
         TestUtils.AssertSameArrayBeginning(signal, expected);
@@ -67,7 +67,7 @@ public class ThreadSafeFastConvolver_Tests {
     /// </summary>
     [TestMethod, Timeout(1000)]
     public void Delay() => CavernAmpTest.Run(() => {
-        float[] dirac = [1, 0, 0, 0];
+        float[] dirac = WaveformGenerator.DiracDelta(4);
         float[] step = [1, .75f, .5f, 2];
         ThreadSafeFastConvolver filter = new ThreadSafeFastConvolver(step, 2);
         filter.Process(dirac);
@@ -82,7 +82,7 @@ public class ThreadSafeFastConvolver_Tests {
     [TestMethod, Timeout(1000)]
     public void Reset() => CavernAmpTest.Run(() => {
         float[] impulse = [1, .5f, .25f, .125f];
-        float[] signal = [1, 0, 0, 0];
+        float[] signal = WaveformGenerator.DiracDelta(4);
         ThreadSafeFastConvolver filter = new ThreadSafeFastConvolver(impulse);
         filter.Process(signal);
 
@@ -102,8 +102,8 @@ public class ThreadSafeFastConvolver_Tests {
         ThreadSafeFastConvolver copy = (ThreadSafeFastConvolver)original.Clone();
         Assert.IsNotNull(copy);
 
-        float[] dirac1 = [1, 0, 0, 0];
-        float[] dirac2 = [1, 0, 0, 0];
+        float[] dirac1 = WaveformGenerator.DiracDelta(4);
+        float[] dirac2 = WaveformGenerator.DiracDelta(4);
         original.Process(dirac1);
         copy.Process(dirac2);
         CollectionAssert.AreEqual(dirac1, dirac2);
@@ -114,7 +114,7 @@ public class ThreadSafeFastConvolver_Tests {
     /// </summary>
     [TestMethod, Timeout(1000)]
     public void SampleRate() => CavernAmpTest.Run(() => {
-        ThreadSafeFastConvolver filter = new ThreadSafeFastConvolver([1, 0, 0, 0], 48000, 0);
+        ThreadSafeFastConvolver filter = new ThreadSafeFastConvolver(WaveformGenerator.DiracDelta(4), 48000, 0);
         Assert.AreEqual(48000, filter.SampleRate);
     });
 
@@ -126,7 +126,7 @@ public class ThreadSafeFastConvolver_Tests {
         CavernAmp.Bypass = true;
         int length = 256;
         float[] impulse = WaveformGenerator.Sine(1, 64);
-        float[] expected = Generators.DiracDelta(length);
+        float[] expected = WaveformGenerator.DiracDelta(length);
         new ThreadSafeFastConvolver(impulse).Process(expected);
 
         int threadCount = 8;
@@ -135,7 +135,7 @@ public class ThreadSafeFastConvolver_Tests {
         for (int i = 0; i < threadCount; i++) {
             int index = i;
             threads[i] = new Thread(() => {
-                float[] signal = Generators.DiracDelta(length);
+                float[] signal = WaveformGenerator.DiracDelta(length);
                 new ThreadSafeFastConvolver(impulse).Process(signal);
                 results[index] = signal;
             });
@@ -159,7 +159,7 @@ public class ThreadSafeFastConvolver_Tests {
     [TestMethod, Timeout(1000)]
     public void LargeDiracDeltaTransparency() => CavernAmpTest.Run(() => {
         const int impulseLength = 16384;
-        float[] largeDirac = Generators.DiracDelta(impulseLength);
+        float[] largeDirac = WaveformGenerator.DiracDelta(impulseLength);
         float[] signal = WaveformGenerator.Sine(1, impulseLength);
         float[] expected = (float[])signal.Clone();
         new ThreadSafeFastConvolver(largeDirac).Process(signal);
@@ -176,7 +176,7 @@ public class ThreadSafeFastConvolver_Tests {
     [TestMethod, Timeout(1000)]
     public void LargeDiracDeltaMultiBlock() => CavernAmpTest.Run(() => {
         const int impulseLength = 16384;
-        float[] largeDirac = Generators.DiracDelta(impulseLength);
+        float[] largeDirac = WaveformGenerator.DiracDelta(impulseLength);
         float[] signal = WaveformGenerator.Sine(1, impulseLength);
         float[] expected = (float[])signal.Clone();
         new ThreadSafeFastConvolver(largeDirac).Process(signal);

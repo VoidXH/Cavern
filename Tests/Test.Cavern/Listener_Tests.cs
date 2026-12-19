@@ -2,6 +2,7 @@ using System.Numerics;
 
 using Cavern;
 using Cavern.Channels;
+using Cavern.QuickEQ.SignalGeneration;
 
 using Test.Cavern.Consts;
 
@@ -87,7 +88,7 @@ public class Listener_Tests {
     /// A single source at the front-left channel must sound only from there (LFE stays silent).
     /// </summary>
     [TestMethod, Timeout(1000)]
-    public void SingleSourceRendersOnlyThere() => AssertRendersOnlyFrom((ReferenceChannel.FrontLeft, Generators.DiracDeltaOffset(37)));
+    public void SingleSourceRendersOnlyThere() => AssertRendersOnlyFrom((ReferenceChannel.FrontLeft, WaveformGenerator.DiracDelta(240, 37)));
 
     /// <summary>
     /// A single source at every non-LFE channel must sound only from that exact channel.
@@ -99,7 +100,7 @@ public class Listener_Tests {
             if (channel == ReferenceChannel.ScreenLFE) {
                 continue;
             }
-            AssertRendersOnlyFrom((channel, Generators.DiracDeltaOffset(37)));
+            AssertRendersOnlyFrom((channel, WaveformGenerator.DiracDelta(240, 37)));
         }
     }
 
@@ -107,21 +108,21 @@ public class Listener_Tests {
     /// An LFE-tagged source must sound only from the subwoofer(s), nothing else.
     /// </summary>
     [TestMethod, Timeout(1000)]
-    public void LFESourceRendersOnlyToSubwoofer() => AssertRendersOnlyFrom((ReferenceChannel.ScreenLFE, Generators.DiracDeltaOffset(37), true));
+    public void LFESourceRendersOnlyToSubwoofer() => AssertRendersOnlyFrom((ReferenceChannel.ScreenLFE, WaveformGenerator.DiracDelta(240, 37), true));
 
     /// <summary>
     /// Multiple sources at distinct channels must each sound only from their own channel.
     /// </summary>
     [TestMethod, Timeout(1000)]
     public void MultipleSourcesStayIsolated() => AssertRendersOnlyFrom(
-        (ReferenceChannel.FrontLeft, Generators.DiracDeltaOffset(37)),
-        (ReferenceChannel.RearRight, Generators.DiracDeltaOffset(82)),
-        (ReferenceChannel.TopFrontLeft, Generators.DiracDeltaOffset(11))
+        (ReferenceChannel.FrontLeft, WaveformGenerator.DiracDelta(240, 37)),
+        (ReferenceChannel.RearRight, WaveformGenerator.DiracDelta(240, 82)),
+        (ReferenceChannel.TopFrontLeft, WaveformGenerator.DiracDelta(240, 11))
     );
 
     /// <summary>
     /// A source with an intra-frame time offset must still sound only from its channel, at the right sample.
     /// </summary>
     [TestMethod, Timeout(1000)]
-    public void SourceWithTimeOffsetRendersOnlyThere() => AssertRendersOnlyFrom((ReferenceChannel.FrontRight, Generators.DiracDeltaOffset(123)));
+    public void SourceWithTimeOffsetRendersOnlyThere() => AssertRendersOnlyFrom((ReferenceChannel.FrontRight, WaveformGenerator.DiracDelta(240, 123)));
 }

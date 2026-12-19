@@ -1,117 +1,55 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-
-using Cavern.Channels;
 using Cavern.Format;
-
 using VoidX.WPF;
-using VoidX.WPF.FFmpeg;
+
+using EnhancedAC3Merger.Logic;
 
 namespace EnhancedAC3Merger;
 
 partial class MainWindow {
     /// <summary>
+    /// All possible input tracks, even if they're not assigned.
+    /// </summary>
+    InputChannel[] inputs;
+
+    /// <summary>
+    /// E-AC-3 override streams contain 4 channels, but only add 2 new channels. The first 2 channels should be already existing
+    /// channels, which were previously merged channels. The override streams separate those 2 channels to 2-2 new ones, like
+    /// SL and SR to SL-RL and SR-RR. These are the channels each optional is downmixed to.
+    /// </summary>
+    /// <remarks>Each pair of entries create one override stream.</remarks>
+    (InputChannel newChannel, InputChannel overriddenChannel)[] downmixPairs;
+
+    /// <summary>
+    /// Assign the arrays that are semantically constant.
+    /// </summary>
+    void CreateConsts() {
+        inputs = [
+            fl, fr, fc, lfe, sl, sr, // Bed order doesn't matter, it's handled by FFmpeg
+                flc, frc, rl, rr, wl, wr, tfl, tfr, tsl, tsr // Others are in E-AC-3 channel assignment order
+        ];
+        downmixPairs = [
+            (flc, fl), (frc, fr), (rl, sl), (rr, sr), (wl, fl), (wr, fr), (tfl, fl), (tfr, fr), (tsl, sl), (tsr, sr)
+        ];
+    }
+
+    /// <summary>
     /// Perform the merging process.
     /// </summary>
     void Process(TaskEngine engine, InputChannel[][] streams, string fileName) {
-        engine.Progress = 0;
         AudioReader[] files = GetFiles();
         Dictionary<InputChannel, int> fileMap = Associate(files);
-        (long length, int sampleRate) = PrepareFiles(files);
-        if (length == -1) {
-            return;
-        }
-        float[][][] channelCache = CreateChannelCache(files);
-
-        // Create outputs
-        string baseOutputName = fileName[..fileName.LastIndexOf('.')];
-        string[] outputFiles = new string[streams.Length];
-        AudioWriter[] outputs = new AudioWriter[streams.Length];
-        int[][] selectedChannels = new int[streams.Length][];
-        for (int i = 0; i < outputs.Length; i++) {
-            outputFiles[i] = $"{baseOutputName} {i}.wav";
-            outputs[i] = AudioWriter.Create(outputFiles[i], streams[i].Length, length, sampleRate, BitDepth.Int24);
-            outputs[i].WriteHeader();
-            int[] channelSource = selectedChannels[i] = new int[streams[i].Length];
-            for (int j = 0; j < channelSource.Length; j++) {
-                channelSource[j] = streams[i][j].SelectedChannel;
+        EAC3MergingProc.ChannelSource[][] sources = new EAC3MergingProc.ChannelSource[streams.Length][];
+        for (int i = 0; i < streams.Length; i++) {
+            sources[i] = new EAC3MergingProc.ChannelSource[streams[i].Length];
+            for (int j = 0; j < streams[i].Length; j++) {
+                sources[i][j] = new(fileMap[streams[i][j]], streams[i][j].SelectedChannel, streams[i][j].TargetChannel);
             }
         }
 
-        long position = 0;
-        double progressScale = .25 / length;
-        while (position < length) {
-            if ((position & 0xFFFF) == 0) {
-                engine.UpdateProgressBar(position * progressScale);
-            }
-            long samplesThisFrame = length - position;
-            if (samplesThisFrame > bufferSize) {
-                samplesThisFrame = bufferSize;
-            }
-
-            // Read the last samples from each stream
-            for (int i = 0; i < files.Length; i++) {
-                files[i].ReadBlock(channelCache[i], 0, samplesThisFrame);
-            }
-
-            // Remix the channels and write them to the output files
-            for (int i = 0; i < streams.Length; i++) {
-                float[][] output = new float[streams[i].Length][];
-                InputChannel[] streamSource = streams[i];
-                int[] channelSource = selectedChannels[i];
-                for (int j = 0; j < output.Length; j++) {
-                    output[j] = channelCache[fileMap[streamSource[j]]][channelSource[j]];
-                }
-                outputs[i].WriteBlock(output, 0, samplesThisFrame);
-            }
-
-            position += bufferSize;
-        }
-
-        engine.UpdateProgressBar(.25);
-        Stream[] finalSources = new Stream[outputs.Length];
-        for (int i = 0; i < outputs.Length; i++) {
-            outputs[i].Dispose();
-
-            FFmpegConfigurator config = new() {
-                OutputFile = $"{baseOutputName} {i}.ec3"
-            };
-            config.AddInputFile(outputFiles[i]);
-            config.SetCodec(FFmpegStream.Audio, "eac3");
-            config.SetOverwrite(true);
-
-            ffmpeg.Launch(config.ToString());
-            File.Delete(outputFiles[i]);
-            finalSources[i] = File.OpenRead(config.OutputFile);
-        }
-
-        ReferenceChannel[] layout = GetLayout(streams);
-        Cavern.Format.Transcoders.EnhancedAC3Merger merger =
-            new Cavern.Format.Transcoders.EnhancedAC3Merger(finalSources, layout, fileName);
-        try { // Only slow down for checking consistency in the first frame - exceptions that would happen will be here too
-            merger.ProcessFrame();
+        try {
+            EAC3MergingProc.Process(files, sources, fileName, progress => engine.Progress = progress, ffmpeg);
         } catch (Exception e) {
             Error(e.Message);
-            return;
         }
-
-        position = 1536;
-        progressScale = .75 / length;
-        while (!merger.ProcessFrame()) {
-            if ((position & 0xFFFF) == 0) {
-                engine.UpdateProgressBar(.25 + position * progressScale);
-            }
-            position += 1536;
-        }
-
-        for (int i = 0; i < outputs.Length; i++) {
-            finalSources[i].Close();
-            File.Delete($"{baseOutputName} {i}.ac3");
-        }
-        for (int i = 0; i < files.Length; i++) {
-            files[i].Dispose();
-        }
-        engine.Progress = 1;
     }
 }

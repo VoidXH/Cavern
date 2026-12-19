@@ -20,7 +20,7 @@ public class EqualizerAPOConfigurationFile_Tests {
     /// <summary>
     /// Tests if independent Copy filters are merged without merging assignments that depend on them.
     /// </summary>
-    [TestMethod]
+    [TestMethod, Timeout(1000)]
     public void Export_MergesIndependentCopyFilters() {
         string[] source = [
             "Copy: V1=L+R",
@@ -54,7 +54,7 @@ public class EqualizerAPOConfigurationFile_Tests {
     /// <summary>
     /// Tests if a graph with shared branches and dependent mixes survives an Equalizer APO memory export and import.
     /// </summary>
-    [TestMethod]
+    [TestMethod, Timeout(1000)]
     public void Export_RoundTripsWebLikeGraph() {
         EqualizerAPOConfigurationFile configuration = new("Web", 8, true);
         IFilterGraphNode[] inputs = [.. configuration.InputChannels.Select(channel => channel.root)];

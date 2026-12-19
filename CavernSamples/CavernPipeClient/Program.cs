@@ -40,19 +40,13 @@ reader.Wait();
 void WriterThread() {
     // Sending the file or part to the pipe
     using FileStream reader = File.OpenRead(args[0]);
-    long sent = 0,
-        received = 0;
-    bool eofSent = false;
+    long received = 0;
     byte[] sendBuffer = new byte[1024 * 1024];
     while (received < target.Length) {
         int toSend = reader.Read(sendBuffer, 0, sendBuffer.Length);
+        pipe.Write(BitConverter.GetBytes(toSend));
         if (toSend > 0) {
-            pipe.Write(BitConverter.GetBytes(toSend));
             pipe.Write(sendBuffer, 0, toSend);
-            sent += toSend;
-        } else if (!eofSent) { // Disconnect on EOF
-            pipe.Write(BitConverter.GetBytes(-1));
-            eofSent = true;
         }
 
         // If there is incoming data, add to the processing buffer
@@ -63,6 +57,7 @@ void WriterThread() {
 
         byte[] receiveBuffer = new byte[toReceive];
         pipe.ReadAll(receiveBuffer, 0, toReceive);
+        toProcess.Enqueue(receiveBuffer);
         received += toReceive / (sizeof(float) * target.ChannelCount);
     }
     pipe.Close();

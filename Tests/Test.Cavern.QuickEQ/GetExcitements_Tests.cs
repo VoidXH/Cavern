@@ -1,6 +1,7 @@
 using Cavern.QuickEQ;
 using Cavern.QuickEQ.Equalization;
 using Cavern.QuickEQ.Measurement;
+using Cavern.QuickEQ.SignalGeneration;
 using Cavern.Utilities;
 
 namespace Test.Cavern.QuickEQ {
@@ -16,8 +17,7 @@ namespace Test.Cavern.QuickEQ {
         public void GetExcitements_DoesNotModifyMeasurements() {
             // Arrange: create a measurement with known impulse response data
             int sampleCount = 1024;
-            float[] impulseData = new float[sampleCount];
-            impulseData[10] = 1.0f; // Single impulse at sample 10
+            float[] impulseData = WaveformGenerator.DiracDelta(sampleCount, 10); // Single impulse at sample 10
             Complex[] originalComplex = Complex.Parse(impulseData);
             Complex[] originalComplexCopy = originalComplex.FastClone();
 
@@ -28,8 +28,7 @@ namespace Test.Cavern.QuickEQ {
             MeasuredPosition measuredPosition = new MeasuredPosition(0, frequencyResponses, impulseResponses);
             IReadOnlyList<MeasuredPosition> measurements = [measuredPosition];
 
-            float[] measurementSignal = new float[sampleCount];
-            measurementSignal[10] = 1.0f;
+            float[] measurementSignal = WaveformGenerator.DiracDelta(sampleCount, 10);
 
             // Act: call GetExcitements
             measurements.GetExcitements(0, measurementSignal, multithreaded: false);
@@ -48,8 +47,7 @@ namespace Test.Cavern.QuickEQ {
         public void GetExcitements_DoesNotModifyMeasurements_Multithreaded() {
             // Arrange
             int sampleCount = 1024;
-            float[] impulseData = new float[sampleCount];
-            impulseData[10] = 1.0f;
+            float[] impulseData = WaveformGenerator.DiracDelta(sampleCount, 10);
             Complex[] originalComplex = Complex.Parse(impulseData);
             Complex[] originalComplexCopy = originalComplex.FastClone();
 
@@ -60,8 +58,7 @@ namespace Test.Cavern.QuickEQ {
             MeasuredPosition measuredPosition = new MeasuredPosition(0, frequencyResponses, impulseResponses);
             IReadOnlyList<MeasuredPosition> measurements = [measuredPosition];
 
-            float[] measurementSignal = new float[sampleCount];
-            measurementSignal[10] = 1.0f;
+            float[] measurementSignal = WaveformGenerator.DiracDelta(sampleCount, 10);
 
             // Act
             measurements.GetExcitements(0, measurementSignal, multithreaded: true);
@@ -88,8 +85,7 @@ namespace Test.Cavern.QuickEQ {
             Complex[][][] originalCopies = new Complex[positionCount][][];
 
             for (int p = 0; p < positionCount; p++) {
-                float[] impulseData = new float[sampleCount];
-                impulseData[10 + p] = 1.0f;
+                float[] impulseData = WaveformGenerator.DiracDelta(sampleCount, 10 + p);
                 VerboseImpulseResponse[] impulseResponses = new VerboseImpulseResponse[channelCount];
                 Equalizer[] frequencyResponses = new Equalizer[channelCount];
                 originalCopies[p] = new Complex[channelCount][];
@@ -103,8 +99,7 @@ namespace Test.Cavern.QuickEQ {
             }
 
             IReadOnlyList<MeasuredPosition> measurements = positions;
-            float[] measurementSignal = new float[sampleCount];
-            measurementSignal[10] = 1.0f;
+            float[] measurementSignal = WaveformGenerator.DiracDelta(sampleCount, 10);
 
             // Act
             measurements.GetExcitements(0, measurementSignal, multithreaded: false);

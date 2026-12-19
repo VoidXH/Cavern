@@ -70,7 +70,7 @@ public class CavernizeUpmixer_Tests {
             LFESeparation = true,
             DirectLFE = true
         };
-        float[] testSignal = Generators.DiracDeltaOffset(67);
+        float[] testSignal = WaveformGenerator.DiracDelta(240, 67);
         Source[] inputSources = TestInput(listener.SampleRate, testSignal);
 
         // Act: create the upmixer with the 5.1 input sources and trigger a rendered frame

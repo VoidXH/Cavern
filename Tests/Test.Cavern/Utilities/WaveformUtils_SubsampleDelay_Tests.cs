@@ -1,3 +1,4 @@
+using Cavern.QuickEQ.SignalGeneration;
 using Cavern.Utilities;
 
 using Test.Cavern.Consts;
@@ -31,7 +32,7 @@ public class WaveformUtils_SubsampleDelay_Tests {
     /// <param name="delay">The delay in samples.</param>
     /// <param name="expectedPeakIndex">The exact expected peak index.</param>
     static void AssertPeakIndexExact(int bufferSize, float delay, int expectedPeakIndex) => CavernAmpTest.Run(() => {
-        float[] impulse = Generators.DiracDelta(bufferSize);
+        float[] impulse = WaveformGenerator.DiracDelta(bufferSize);
         WaveformUtils.Delay(impulse, delay);
 
         int peakIndex = FindPeakIndex(impulse);
@@ -45,7 +46,7 @@ public class WaveformUtils_SubsampleDelay_Tests {
     /// <param name="delay">The delay in samples.</param>
     /// <param name="expectedPeaks">The acceptable peak indices (typically 2 adjacent indices for fractional delays).</param>
     static void AssertPeakIndexInRange(int bufferSize, float delay, int[] expectedPeaks) => CavernAmpTest.Run(() => {
-        float[] impulse = Generators.DiracDelta(bufferSize);
+        float[] impulse = WaveformGenerator.DiracDelta(bufferSize);
         WaveformUtils.Delay(impulse, delay);
 
         int peakIndex = FindPeakIndex(impulse);
@@ -61,7 +62,7 @@ public class WaveformUtils_SubsampleDelay_Tests {
     /// <param name="delay">The delay in samples.</param>
     /// <param name="minMagnitude">The minimum acceptable peak magnitude.</param>
     private static void AssertPeakMagnitude(int bufferSize, float delay, float minMagnitude) => CavernAmpTest.Run(() => {
-        float[] impulse = Generators.DiracDelta(bufferSize);
+        float[] impulse = WaveformGenerator.DiracDelta(bufferSize);
         WaveformUtils.Delay(impulse, delay);
 
         float peak = impulse.GetPeak();

@@ -1,4 +1,5 @@
 using Cavern.Filters;
+using Cavern.QuickEQ.SignalGeneration;
 using Cavern.Utilities;
 
 using Test.Cavern.Consts;
@@ -15,7 +16,7 @@ public class FastConvolver_Tests {
     /// </summary>
     [TestMethod, Timeout(1000)]
     public void Mono() => CavernAmpTest.Run(() => {
-        float[] dirac = [1, 0, 0, 0];
+        float[] dirac = WaveformGenerator.DiracDelta(4);
         float[] step = [1, .75f, .5f, 2];
         new FastConvolver(step).Process(dirac);
         CollectionAssert.AreEqual(step, dirac);
@@ -51,7 +52,7 @@ public class FastConvolver_Tests {
     [TestMethod, Timeout(1000)]
     public void MultiBlock() => CavernAmpTest.Run(() => {
         float[] impulse = [1, .75f, .5f, 2];
-        float[] signal = [1, 0, 0, 0, 0, 0, 0, 0];
+        float[] signal = WaveformGenerator.DiracDelta(8);
         float[] expected = Convolver.Convolve(signal, impulse);
         new FastConvolver(impulse).Process(signal);
         TestUtils.AssertSameArrayBeginning(signal, expected);
@@ -62,7 +63,7 @@ public class FastConvolver_Tests {
     /// </summary>
     [TestMethod, Timeout(1000)]
     public void Delay() => CavernAmpTest.Run(() => {
-        float[] dirac = [1, 0, 0, 0];
+        float[] dirac = WaveformGenerator.DiracDelta(4);
         float[] step = [1, .75f, .5f, 2];
         FastConvolver filter = new FastConvolver(step, 2);
         filter.Process(dirac);
@@ -78,7 +79,7 @@ public class FastConvolver_Tests {
     [TestMethod, Timeout(1000)]
     public void Reset() => CavernAmpTest.Run(() => {
         float[] impulse = [1, .5f, .25f, .125f];
-        float[] signal = [1, 0, 0, 0];
+        float[] signal = WaveformGenerator.DiracDelta(4);
         FastConvolver filter = new FastConvolver(impulse);
         filter.Process(signal);
 
@@ -97,8 +98,8 @@ public class FastConvolver_Tests {
         FastConvolver original = new(impulse);
         FastConvolver copy = (FastConvolver)original.Clone();
 
-        float[] dirac1 = [1, 0, 0, 0];
-        float[] dirac2 = [1, 0, 0, 0];
+        float[] dirac1 = WaveformGenerator.DiracDelta(4);
+        float[] dirac2 = WaveformGenerator.DiracDelta(4);
         original.Process(dirac1);
         copy.Process(dirac2);
         CollectionAssert.AreEqual(dirac1, dirac2);
@@ -113,8 +114,8 @@ public class FastConvolver_Tests {
         FastConvolver original = new(impulse, 3);
         FastConvolver copy = (FastConvolver)original.Clone();
 
-        float[] dirac1 = [1, 0, 0, 0, 0, 0, 0];
-        float[] dirac2 = [1, 0, 0, 0, 0, 0, 0];
+        float[] dirac1 = WaveformGenerator.DiracDelta(7);
+        float[] dirac2 = WaveformGenerator.DiracDelta(7);
         original.Process(dirac1);
         copy.Process(dirac2);
         CollectionAssert.AreEqual(dirac1, dirac2);
@@ -133,7 +134,7 @@ public class FastConvolver_Tests {
         fourierFilter.InPlaceFFT(cache);
 
         FastConvolver filter = new(fourierFilter);
-        float[] dirac = [1, 0, 0, 0];
+        float[] dirac = WaveformGenerator.DiracDelta(4);
         filter.Process(dirac);
         for (int i = 0; i < impulse.Length; i++) {
             Assert.AreEqual(impulse[i], dirac[i], Constants.delta);
@@ -145,7 +146,7 @@ public class FastConvolver_Tests {
     /// </summary>
     [TestMethod, Timeout(1000)]
     public void SampleRate() => CavernAmpTest.Run(() => {
-        FastConvolver filter = new([1, 0, 0, 0], 48000, 0);
+        FastConvolver filter = new(WaveformGenerator.DiracDelta(4), 48000, 0);
         Assert.AreEqual(48000, filter.SampleRate);
     });
 
@@ -242,13 +243,13 @@ public class FastConvolver_Tests {
     public void ImpulseSetter() => CavernAmpTest.Run(() => {
         float[] impulse = [1, .75f, .5f, 2];
         FastConvolver filter = new(impulse);
-        float[] dirac1 = [1, 0, 0, 0];
+        float[] dirac1 = WaveformGenerator.DiracDelta(4);
         filter.Process(dirac1);
         TestUtils.AssertSameArrayBeginning(impulse, dirac1);
 
         float[] impulse2 = [2, 4, 6, 8];
         filter.Impulse = impulse2;
-        float[] dirac2 = [1, 0, 0, 0];
+        float[] dirac2 = WaveformGenerator.DiracDelta(4);
         filter.Process(dirac2);
         TestUtils.AssertSameArrayBeginning(impulse2, dirac2);
     });

@@ -9,6 +9,7 @@ using Cavern.Filters;
 using Cavern.Filters.Interfaces;
 using Cavern.Filters.Utilities;
 using Cavern.QuickEQ.Equalization;
+using Cavern.QuickEQ.SignalGeneration;
 using Cavern.Utilities;
 using Cavern.WPF;
 using VoidX.WPF;
@@ -81,8 +82,7 @@ namespace FilterStudio {
 
             ConvolutionLengthDialog length = new();
             if (length.ShowDialog().Value) {
-                float[] filter = new float[length.Size];
-                filter[0] = 1;
+                float[] filter = WaveformGenerator.DiracDelta(length.Size);
                 node.Filter.Filter.Process(filter);
                 node.Filter.Filter = new FastConvolver(filter, SampleRate, 0);
                 ReloadGraph();

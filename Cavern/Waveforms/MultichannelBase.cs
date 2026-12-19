@@ -48,7 +48,7 @@ namespace Cavern.Waveforms {
         /// <summary>
         /// Each channel's samples or other stored data.
         /// </summary>
-        protected readonly T[][] data;
+        protected T[][] data;
 
         /// <summary>
         /// Encapsulate multichannel data.
@@ -92,5 +92,19 @@ namespace Cavern.Waveforms {
 
         /// <inheritdoc/>
         IEnumerator IEnumerable.GetEnumerator() => data.GetEnumerator();
+
+        /// <summary>
+        /// Removes channels at the specified indices from the data in place.
+        /// </summary>
+        /// <param name="indices">The indices of channels to remove.</param>
+        public virtual void RemoveChannels(HashSet<int> indices) {
+            List<T[]> newData = new List<T[]>();
+            for (int i = 0; i < data.Length; i++) {
+                if (!indices.Contains(i)) {
+                    newData.Add(data[i]);
+                }
+            }
+            data = newData.ToArray();
+        }
     }
 }

@@ -18,6 +18,43 @@ namespace Test.Cavern.Format.Output;
 [TestClass]
 public class ADM_BWF_Tests {
     /// <summary>
+    /// Tests reading the 5.1.2 front ADM BWF fixture and verifying all direct speaker assignments.
+    /// </summary>
+    [TestMethod, Timeout(1000)]
+    public void ReadBWF_512Front() {
+        string path = Path.Combine(Consts.testData, "Codecs", "ADM BWF", "5.1.2 Front Dirac-delta.wav");
+        using FileStream stream = File.OpenRead(path);
+        using RIFFWaveReader reader = new(stream);
+        reader.ReadHeader();
+        Assert.AreEqual(8, reader.ChannelCount);
+
+        stream.Position = 0;
+        RIFFWaveDecoder decoder = new(stream);
+        Assert.IsNotNull(decoder.ADM);
+        Assert.AreEqual(8, decoder.ADM.Movements.Count);
+
+        for (int i = 0; i < 8; i++) {
+            ADMChannelFormat movement = decoder.ADM.Movements[i];
+            Assert.AreEqual(ADMPackType.DirectSpeakers, movement.Type, $"Channel {i} should be DirectSpeakers (static bed)");
+            Assert.AreEqual(1, movement.Blocks.Count, $"Channel {i} should have exactly 1 static block");
+        }
+
+        RIFFWaveRenderer renderer = (RIFFWaveRenderer)reader.GetRenderer();
+        ReferenceChannel[] channels = renderer.GetChannels();
+        ReferenceChannel[] expected = [
+            ReferenceChannel.FrontLeft,
+            ReferenceChannel.FrontRight,
+            ReferenceChannel.FrontCenter,
+            ReferenceChannel.ScreenLFE,
+            ReferenceChannel.SideLeft,
+            ReferenceChannel.SideRight,
+            ReferenceChannel.TopFrontLeft,
+            ReferenceChannel.TopFrontRight
+        ];
+        CollectionAssert.AreEqual(expected, channels);
+    }
+
+    /// <summary>
     /// Tests transcoding a 5.1 bed to <see cref="BroadcastWaveFormatWriter"/> and verifying ADM <c>DirectSpeakers</c> assignments.
     /// </summary>
     [TestMethod, Timeout(1000)]

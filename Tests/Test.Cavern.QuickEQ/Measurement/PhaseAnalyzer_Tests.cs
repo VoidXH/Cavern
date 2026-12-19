@@ -1,4 +1,5 @@
 using Cavern.QuickEQ.Measurement;
+using Cavern.QuickEQ.SignalGeneration;
 using Cavern.Utilities;
 
 namespace Test.Cavern.QuickEQ.Measurement {
@@ -8,15 +9,6 @@ namespace Test.Cavern.QuickEQ.Measurement {
     /// </summary>
     [TestClass]
     public class PhaseAnalyzer_Tests {
-        /// <summary>
-        /// Creates a Dirac delta impulse response with the impulse at <paramref name="offset"/> samples.
-        /// </summary>
-        static float[] DiracDelta(int length, int offset) {
-            float[] result = new float[length];
-            result[offset] = 1;
-            return result;
-        }
-
         /// <summary>
         /// Compares two phase values modulo 2*pi and asserts they are within <paramref name="delta"/>.
         /// </summary>
@@ -39,7 +31,7 @@ namespace Test.Cavern.QuickEQ.Measurement {
         public void GetExcessPhase_DelayedDiracDelta_CompensatedIsZero() {
             int length = 256;
             int delay = 10;
-            float[] impulseResponse = DiracDelta(length, delay);
+            float[] impulseResponse = WaveformGenerator.DiracDelta(length, delay);
 
             float[] excessPhase = PhaseAnalyzer.GetExcessPhase(impulseResponse, DelayDeterminationType.Slope);
 
@@ -57,7 +49,7 @@ namespace Test.Cavern.QuickEQ.Measurement {
         public void GetExcessPhase_DelayedDiracDelta_UncompensatedMatchesLinearPhase() {
             int length = 256;
             int delay = 10;
-            float[] impulseResponse = DiracDelta(length, delay);
+            float[] impulseResponse = WaveformGenerator.DiracDelta(length, delay);
 
             float[] excessPhase = PhaseAnalyzer.GetExcessPhase(impulseResponse, DelayDeterminationType.None);
 
@@ -76,7 +68,7 @@ namespace Test.Cavern.QuickEQ.Measurement {
         [TestMethod, Timeout(1000)]
         public void GetExcessPhase_DiracDeltaAtZero_IsZero() {
             int length = 256;
-            float[] impulseResponse = DiracDelta(length, 0);
+            float[] impulseResponse = WaveformGenerator.DiracDelta(length, 0);
 
             float[] compensated = PhaseAnalyzer.GetExcessPhase(impulseResponse, DelayDeterminationType.Slope);
             float[] uncompensated = PhaseAnalyzer.GetExcessPhase(impulseResponse, DelayDeterminationType.None);
@@ -97,7 +89,7 @@ namespace Test.Cavern.QuickEQ.Measurement {
         public void GetExcessPhase_IsGainInvariant() {
             int length = 256;
             int delay = 8;
-            float[] baseImpulse = DiracDelta(length, delay);
+            float[] baseImpulse = WaveformGenerator.DiracDelta(length, delay);
 
             float[] reference = PhaseAnalyzer.GetExcessPhase(baseImpulse, DelayDeterminationType.Slope);
 
@@ -146,7 +138,7 @@ namespace Test.Cavern.QuickEQ.Measurement {
         public void GetExcessPhase_DelayedDiracDelta_AllCompensationModesNearZero() {
             int length = 256;
             int delay = 10;
-            float[] impulseResponse = DiracDelta(length, delay);
+            float[] impulseResponse = WaveformGenerator.DiracDelta(length, delay);
 
             DelayDeterminationType[] compensationModes = [
                 DelayDeterminationType.Slope,
@@ -241,7 +233,7 @@ namespace Test.Cavern.QuickEQ.Measurement {
         [TestMethod, Timeout(1000)]
         public void GetExcessPhase_MicroscopicSignal_IsNumericStable() {
             int length = 256;
-            float[] impulseResponse = DiracDelta(length, 4);
+            float[] impulseResponse = WaveformGenerator.DiracDelta(length, 4);
             for (int i = 0; i < length; i++) {
                 impulseResponse[i] *= 1e-25f; // Extremely low gain near IEEE 754 single-precision boundaries
             }

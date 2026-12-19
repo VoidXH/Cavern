@@ -67,7 +67,7 @@ namespace Cavern.Format {
         /// <inheritdoc/>
         public sealed override void ReadHeader() {
             if (Decoder == null) {
-                Decoder = CreateDecoder(skipSyncWord && reader.Position != 0);
+                Decoder = CreateDecoder(skipSyncWord && (!reader.CanSeek || reader.Position != 0));
                 ChannelCount = Decoder.ChannelCount;
                 Length = Decoder.Length;
                 SampleRate = Decoder.SampleRate;

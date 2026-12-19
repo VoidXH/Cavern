@@ -45,7 +45,7 @@ public abstract class FFmpeg {
     /// </summary>
     static string GetPathOfProgram(string key) {
         try {
-            var process = new Process {
+            Process process = new Process {
                 StartInfo = new ProcessStartInfo {
                     FileName = "where",
                     Arguments = key,

@@ -15,7 +15,7 @@ public class ConfigurationFile_Tests {
     /// <summary>
     /// Tests if an <see cref="EqualizerFilterSet"/> can be parsed into a <see cref="ConfigurationFileImpl"/> without exceptions.
     /// </summary>
-    [TestMethod]
+    [TestMethod, Timeout(1000)]
     public void EqualizerFilterSetToConfigFile() {
         EqualizerFilterSet filterSet = (EqualizerFilterSet)FilterSetImpl.Create(FilterSetTarget.GenericEqualizer, 4, Listener.DefaultSampleRate);
         for (int i = 0; i < filterSet.ChannelCount; i++) {

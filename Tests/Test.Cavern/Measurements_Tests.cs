@@ -63,7 +63,7 @@ public class Measurements_Tests {
     /// </summary>
     [TestMethod, Timeout(1000)]
     public void FFT1D() => CavernAmpTest.RunPlusMono(() => {
-        float[] signal = Generators.DiracDelta(16);
+        float[] signal = WaveformGenerator.DiracDelta(16);
         float[] fft = signal.FFT1D();
         CheckIfDirac(fft);
     });
@@ -97,7 +97,7 @@ public class Measurements_Tests {
     /// </summary>
     [TestMethod, Timeout(1000)]
     public void FFT1024() => CavernAmpTest.RunPlusMono(() => {
-        float[] signal = Generators.DiracDelta(1024);
+        float[] signal = WaveformGenerator.DiracDelta(1024);
         Complex[] fft = signal.FFT();
         CheckIfDirac(fft);
     });
@@ -108,7 +108,7 @@ public class Measurements_Tests {
     [TestMethod, Timeout(1000)]
     public void FFT_Multithreaded() => CavernAmpTest.RunPlusMono(() => {
         float[][] signals = [
-            Generators.DiracDelta(4096),
+            WaveformGenerator.DiracDelta(4096),
             Generators.Random(4096),
             Generators.Random(4096),
             Generators.Random(4096)

@@ -1,5 +1,6 @@
 using Cavern;
 using Cavern.Channels;
+using Cavern.QuickEQ.SignalGeneration;
 using Cavern.Utilities;
 using Cavern.Waveforms;
 
@@ -17,8 +18,7 @@ public class WaveformUtils_Tests {
     /// </summary>
     [TestMethod, Timeout(1000)]
     public void Delay_Subsample() => CavernAmpTest.Run(() => {
-        float[] impulse = new float[128];
-        impulse[0] = 1;
+        float[] impulse = WaveformGenerator.DiracDelta(128);
         WaveformUtils.Delay(impulse, 64f);
         Assert.AreEqual(impulse[64], 1);
     });

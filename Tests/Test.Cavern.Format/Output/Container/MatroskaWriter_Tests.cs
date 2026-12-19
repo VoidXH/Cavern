@@ -14,9 +14,10 @@ public class MatroskaWriter_Tests {
     /// </summary>
     [TestMethod, Timeout(1000)]
     public void Reference() {
-        string input = Path.Combine(Consts.testData, "E-AC-3 in.mkv");
-        string output = Path.Combine(Consts.testData, "E-AC-3 out.mkv");
-        string temp = Path.Combine(Consts.testData, "E-AC-3 temp.mkv");
+        string enhancedAC3Data = Path.Combine(Consts.testData, "Codecs", "EnhancedAC3");
+        string input = Path.Combine(enhancedAC3Data, "E-AC-3 in.mkv");
+        string output = Path.Combine(enhancedAC3Data, "E-AC-3 out.mkv");
+        string temp = Path.Combine(enhancedAC3Data, "E-AC-3 temp.mkv");
 
         using (MatroskaReader reader = new(input))
         using (AudioTrackReader decoder = new(reader.Tracks[0])) {

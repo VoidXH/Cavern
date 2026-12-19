@@ -2,6 +2,7 @@
 using UnityEngine;
 
 using Cavern.Filters;
+using Cavern.QuickEQ.SignalGeneration;
 
 namespace Cavern.FilterInterfaces {
     /// <summary>
@@ -69,9 +70,7 @@ namespace Cavern.FilterInterfaces {
 
         [SuppressMessage("CodeQuality", "IDE0051:Remove unused private members", Justification = "Used by Unity lifecycle")]
         void OnEnable() {
-            float[] impulse = new float[MaxSamples];
-            impulse[0] = 1;
-            filter = new Convolver(impulse, 0);
+            filter = new Convolver(WaveformGenerator.DiracDelta(MaxSamples), 0);
             AddFilter(filter);
         }
 

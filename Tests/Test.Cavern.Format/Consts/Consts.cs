@@ -9,7 +9,7 @@ static class Consts {
     /// <summary>
     /// Path of files needed for testing.
     /// </summary>
-    internal const string testData = "../../TestData";
+    internal static readonly string testData = Path.Combine(Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..")), "TestData");
 
     /// <summary>
     /// Test sample rate.

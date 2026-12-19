@@ -22,8 +22,8 @@ namespace Test.Cavern {
             ConvolvedListener listener = new ConvolvedListener(false);
             const int signalLength = 1024;
             float[][] testSignals = [
-                Generators.DiracDelta(signalLength),
-                Generators.DiracDelta(signalLength)
+                WaveformGenerator.DiracDelta(signalLength),
+                WaveformGenerator.DiracDelta(signalLength)
             ];
             listener.ConvolutionClip = new(new(testSignals), listener.SampleRate);
 

@@ -13,7 +13,7 @@ namespace Test.Cavern.QuickEQ.Format.FilterSet {
         /// Tests if <see cref="CrossoverDescriptionExtensions.AddToFilterSet"/> populates the crossover frequencies of the channels mixed from and
         /// leaves the mixing targets to null.
         /// </summary>
-        [TestMethod]
+        [TestMethod, Timeout(1000)]
         public void AddToFilterSet() {
             const int sampleRate = 48000;
             FSet filterSet = FSet.Create(FilterSetTarget.Generic, 6, sampleRate);

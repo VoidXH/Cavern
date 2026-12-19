@@ -73,8 +73,7 @@ namespace Cavern.Format.Decoders {
         /// </summary>
         /// <param name="reader">Accesses the linear E-AC-3 bitstream</param>
         /// <param name="fileSize">Length of the E-AC-3 bitstream</param>
-        public EnhancedAC3Decoder(BlockBuffer<byte> reader, long fileSize) : this(reader) =>
-            Length = fileSize / frameSize * FrameSize;
+        public EnhancedAC3Decoder(BlockBuffer<byte> reader, long fileSize) : this(reader) => Length = fileSize > 0 && frameSize != 0 ? fileSize / frameSize * FrameSize : -1;
 
         /// <summary>
         /// Get the bed channels.

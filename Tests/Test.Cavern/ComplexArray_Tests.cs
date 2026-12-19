@@ -16,7 +16,7 @@ namespace Test.Cavern {
         [TestMethod, Timeout(1000)]
         public void Convolve() {
             const int length = 32;
-            Complex[] lhs = Generators.DiracFourier(length),
+            Complex[] lhs = WaveformGenerator.DiracFourier(length),
                 rhs = WaveformGenerator.Sine(1, length).ParseForFFT();
             lhs.Convolve(rhs);
             CollectionAssert.AreEqual(lhs, rhs);

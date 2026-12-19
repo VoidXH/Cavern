@@ -1,4 +1,5 @@
 using Cavern.QuickEQ.Measurement;
+using Cavern.QuickEQ.SignalGeneration;
 using Cavern.Utilities;
 
 namespace Test.Cavern.QuickEQ.Measurement;
@@ -9,19 +10,10 @@ namespace Test.Cavern.QuickEQ.Measurement;
 [TestClass]
 public class DelayCalculation_Tests {
     /// <summary>
-    /// Creates a Dirac delta impulse response with the impulse at <paramref name="offset"/>.
-    /// </summary>
-    static float[] DiracDeltaAtOffset(int length, int offset) {
-        float[] result = new float[length];
-        result[offset] = 1;
-        return result;
-    }
-
-    /// <summary>
     /// Test a specific <paramref name="method"/> of delay calculation on a Dirac-delta with an actual delay set by an <paramref name="offset"/> in samples.
     /// </summary>
     static void PerformWithImpulseResponse(int signalLength, int offset, DelayDeterminationType method) {
-        float[] impulseResponse = DiracDeltaAtOffset(signalLength, offset);
+        float[] impulseResponse = WaveformGenerator.DiracDelta(signalLength, offset);
         float delay = DelayCalculation.Get(impulseResponse, method);
         Assert.AreEqual(offset, delay, .5f, $"Delay with {offset} returned a calculated delay of {delay}");
     }
@@ -30,7 +22,7 @@ public class DelayCalculation_Tests {
     /// Test a specific <paramref name="method"/> of delay calculation on a Dirac-delta's FFT with an actual delay set by an <paramref name="offset"/> in samples.
     /// </summary>
     static void PerformWithTransferFunction(int signalLength, int offset, DelayDeterminationType method) {
-        float[] impulseResponse = DiracDeltaAtOffset(signalLength, offset);
+        float[] impulseResponse = WaveformGenerator.DiracDelta(signalLength, offset);
         Complex[] transferFunction = Measurements.FFT(impulseResponse);
         float delay = DelayCalculation.Get(transferFunction, method);
         Assert.AreEqual(offset, delay, .5f, $"Delay with {offset} returned a calculated delay of {delay}");

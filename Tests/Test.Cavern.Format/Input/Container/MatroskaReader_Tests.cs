@@ -13,7 +13,7 @@ public class MatroskaReader_Tests {
     /// </summary>
     [TestMethod, Timeout(1000)]
     public void Tracks() {
-        string input = Path.Combine(Consts.testData, "Multitrack.mkv");
+        string input = Path.Combine(Consts.testData, "Containers", "Matroska", "Multitrack.mkv");
         using MatroskaReader reader = new MatroskaReader(input);
         Track[] tracks = reader.Tracks;
         Assert.AreEqual(4, tracks.Length);

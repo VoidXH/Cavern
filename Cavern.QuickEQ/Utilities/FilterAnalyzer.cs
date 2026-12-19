@@ -5,6 +5,7 @@ using System.Runtime.CompilerServices;
 
 using Cavern.Filters;
 using Cavern.QuickEQ.Equalization;
+using Cavern.QuickEQ.SignalGeneration;
 using Cavern.Utilities;
 
 namespace Cavern.QuickEQ.Utilities {
@@ -74,8 +75,7 @@ namespace Cavern.QuickEQ.Utilities {
                 if (impulseReference != null) {
                     return impulseReference;
                 }
-                impulseReference = new float[Resolution];
-                impulseReference[0] = 1;
+                impulseReference = WaveformGenerator.DiracDelta(Resolution);
                 return impulseReference;
             }
         }

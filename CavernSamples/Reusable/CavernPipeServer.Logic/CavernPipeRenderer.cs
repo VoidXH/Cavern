@@ -38,7 +38,7 @@ public class CavernPipeRenderer : IDisposable {
     /// <summary>
     /// Bytes to be processed.
     /// </summary>
-    public QueueStream Input { get; private set; } = new();
+    public QueueStream Input { get; private set; } = new PipeInputStream();
 
     /// <summary>
     /// Bytes to send to the client.

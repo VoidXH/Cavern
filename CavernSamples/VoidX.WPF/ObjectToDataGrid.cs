@@ -41,7 +41,7 @@ namespace VoidX.WPF {
             set {
                 this.value = value;
                 try {
-                    if (typeParsers.TryGetValue(property.PropertyType, out var parser)) {
+                    if (typeParsers.TryGetValue(property.PropertyType, out Func<string, object> parser)) {
                         property.SetValue(source, parser(value));
                     } else {
                         throw new UneditableTypeException();

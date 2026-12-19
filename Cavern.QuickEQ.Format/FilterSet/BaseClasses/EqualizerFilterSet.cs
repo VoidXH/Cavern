@@ -4,6 +4,7 @@ using System.Text;
 
 using Cavern.Channels;
 using Cavern.QuickEQ.Equalization;
+using Cavern.QuickEQ.SignalGeneration;
 using Cavern.Utilities;
 using Cavern.Waveforms;
 
@@ -77,8 +78,7 @@ namespace Cavern.Format.FilterSet {
                 if (curve != null) {
                     result[i] = curve.GetConvolution(sampleRate, convolutionLength);
                 } else {
-                    result[i] = new float[convolutionLength];
-                    result[i][0] = 1; // Dirac-delta, can be delayed
+                    result[i] = WaveformGenerator.DiracDelta(convolutionLength); // can be delayed
                 }
                 WaveformUtils.Delay(result[i], Channels[i].delaySamples);
             }

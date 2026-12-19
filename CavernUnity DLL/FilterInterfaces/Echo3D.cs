@@ -2,6 +2,7 @@
 using UnityEngine;
 
 using Cavern.Filters;
+using Cavern.QuickEQ.SignalGeneration;
 
 namespace Cavern.FilterInterfaces {
     /// <summary>
@@ -63,17 +64,15 @@ namespace Cavern.FilterInterfaces {
             float maxDist = AudioListener3D.Current.Range,
                 sourceDist = Vector3.Distance(transform.position, listenerPos),
                 step = 360f / Detail;
-            float[] impulse = Impulse = new float[MaxSamples];
-            impulse[0] = 1;
+            float[] impulse = Impulse = WaveformGenerator.DiracDelta(MaxSamples);
             Vector3 direction = Vector3.zero;
-            for (int horizontal = 0; horizontal < Detail; ++horizontal) {
-                for (int vertical = 0; vertical < Detail; ++vertical) {
+            for (int horizontal = 0; horizontal < Detail; horizontal++) {
+                for (int vertical = 0; vertical < Detail; vertical++) {
                     Vector3 lastDir = Quaternion.Euler(direction) * Vector3.forward;
                     for (int hitCount = 0; hitCount < Bounces; ++hitCount) {
                         if (Physics.Raycast(transform.position, lastDir, out RaycastHit hit, maxDist, Layers.value)) {
                             lastDir = Vector3.Reflect(lastDir, hit.normal);
-                            float distance = Vector3.Distance(transform.position, hit.point) +
-                                             Vector3.Distance(hit.point, listenerPos) - sourceDist,
+                            float distance = Vector3.Distance(transform.position, hit.point) + Vector3.Distance(hit.point, listenerPos) - sourceDist,
                                 gain = 1f / (distance * DampeningFactor),
                                 timeOffset = distance / SpeedOfSound * source.clip.frequency;
                             if (timeOffset < MaxSamples - 1) {

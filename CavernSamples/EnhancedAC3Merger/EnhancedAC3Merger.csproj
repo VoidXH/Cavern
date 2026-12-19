@@ -25,21 +25,14 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<Folder Include="VoidX.WPF\FFmpeg\" />
-	</ItemGroup>
-
-	<ItemGroup>
-		<Compile Include="..\VoidX.WPF\FFmpeg\FFmpeg.cs" Link="VoidX.WPF\FFmpeg\FFmpeg.cs" />
-		<Compile Include="..\VoidX.WPF\FFmpeg\FFmpegArgument.cs" Link="VoidX.WPF\FFmpeg\FFmpegArgument.cs" />
-		<Compile Include="..\VoidX.WPF\FFmpeg\FFmpegConfigurator.cs" Link="VoidX.WPF\FFmpeg\FFmpegConfigurator.cs" />
 		<Compile Include="..\VoidX.WPF\FFmpeg\FFmpegGUI.cs" Link="VoidX.WPF\FFmpeg\FFmpegGUI.cs" />
 		<Compile Include="..\VoidX.WPF\EnumToTitleCase.cs" Link="VoidX.WPF\EnumToTitleCase.cs" />
-		<Compile Include="..\VoidX.WPF\FFmpeg\FFmpegStream.cs" Link="VoidX.WPF\FFmpeg\FFmpegStream.cs" />
 		<Compile Include="..\VoidX.WPF\TaskEngine.cs" Link="VoidX.WPF\TaskEngine.cs" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\Cavern.Format\Cavern.Format.csproj" />
+		<ProjectReference Include="..\Reusable\EnhancedAC3Merger.Logic\EnhancedAC3Merger.Logic.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

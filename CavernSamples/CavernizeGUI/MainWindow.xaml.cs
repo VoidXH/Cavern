@@ -291,7 +291,7 @@ public partial class MainWindow : Window {
     /// Handle when a dragged file moves over a control that supports drop.
     /// </summary>
     void FileDragEnter(object _, DragEventArgs e) {
-        var dropPossible = e.Data != null && ((DataObject)e.Data).ContainsFileDropList();
+        bool dropPossible = e.Data != null && ((DataObject)e.Data).ContainsFileDropList();
         if (dropPossible) {
             e.Effects = DragDropEffects.Copy;
         }
