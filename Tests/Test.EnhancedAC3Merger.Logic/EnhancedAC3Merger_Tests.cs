@@ -47,11 +47,10 @@ public class EnhancedAC3Merger_Tests {
     /// <param name="inputPath">Path of the input fixture WAV file.</param>
     /// <returns>The impulse position of each input channel.</returns>
     static long[] VerifyInputFixture(string inputPath) {
-        long[] inputPeaks = [];
         using AudioReader fixture = AudioReader.Open(inputPath);
         fixture.ReadHeader();
         Assert.AreEqual(8, fixture.ChannelCount);
-        inputPeaks = new long[fixture.ChannelCount];
+        long[] inputPeaks = new long[fixture.ChannelCount];
         float[][] impulses = new float[fixture.ChannelCount][];
         for (int channel = 0; channel < impulses.Length; channel++) {
             impulses[channel] = new float[80];
@@ -282,10 +281,6 @@ public class EnhancedAC3Merger_Tests {
                 Thread.Sleep(25);
             }
         }
-        try {
-            File.Delete(path);
-        } catch (IOException) {
-        } catch (UnauthorizedAccessException) {
-        }
+        File.Delete(path);
     }
 }
