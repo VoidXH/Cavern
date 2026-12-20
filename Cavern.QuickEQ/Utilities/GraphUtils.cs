@@ -186,7 +186,10 @@ namespace Cavern.QuickEQ.Utilities {
         /// </summary>
         public static float[] Scale(float[] source, int newLength) {
             float[] result = new float[newLength];
-            float scale = source.Length / (float)newLength--;
+            if (newLength == 0) {
+                return result;
+            }
+            float scale = source.Length / (float)newLength;
             for (int pos = 0; pos < newLength; pos++) {
                 result[pos] = WaveformUtils.GetPeakSigned(source, (int)(pos * scale), (int)((pos + 1) * scale));
             }

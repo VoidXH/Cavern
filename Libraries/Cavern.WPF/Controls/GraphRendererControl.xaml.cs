@@ -117,7 +117,10 @@ public partial class GraphRendererControl : UserControl {
     /// </summary>
     public void Normalize() {
         Renderer.Normalize();
-        Peak = Renderer.Peak;
+        float peak = Renderer.Peak;
+        float dynamicRange = Renderer.DynamicRange;
+        Peak = peak;
+        DynamicRange = dynamicRange;
         InvalidateImage();
     }
 
@@ -175,6 +178,16 @@ public partial class GraphRendererControl : UserControl {
             curves[i] = (Renderer.AddCurve(curve.Curve, curve.Color), name);
         }
         Invalidate();
+    }
+
+    /// <summary>
+    /// Add an already-rendered curve to the legend with the given name.
+    /// </summary>
+    /// <param name="curve">The rendered curve to track.</param>
+    /// <param name="name">The legend name, or null to not display it.</param>
+    protected void AddLegendEntry(RenderedCurve curve, string name) {
+        curves.Add((curve, name));
+        UpdateLegend();
     }
 
     /// <summary>

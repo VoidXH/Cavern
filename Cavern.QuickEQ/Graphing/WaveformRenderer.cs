@@ -28,8 +28,8 @@ namespace Cavern.QuickEQ.Graphing {
         /// Add a <paramref name="waveform"/> with an ARGB <paramref name="color"/>.
         /// Uses peak-hold scaling to ensure narrow peaks are always visible.
         /// </summary>
-        public void AddWaveform(float[] waveform, uint color) {
-            float[] scaled = waveform.Length > Width
+        public RenderedCurve AddWaveform(float[] waveform, uint color) {
+            float[] scaled = Width >= 2 && waveform.Length > Width
                 ? GraphUtils.Scale(waveform, Width)
                 : waveform;
             List<Band> bands = new List<Band>(scaled.Length);
@@ -38,7 +38,7 @@ namespace Cavern.QuickEQ.Graphing {
             }
             Equalizer display = new Equalizer(bands, true);
             EndFrequency = scaled.Length - 1; // The last sample's index, so the render grid lands exactly on the sample bands.
-            AddCurve(display, color);
+            return AddCurve(display, color);
         }
 
         /// <inheritdoc/>
