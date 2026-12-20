@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.CompilerServices;
 
 using Cavern.Channels;
@@ -74,7 +75,15 @@ namespace Cavern.QuickEQ.Measurement {
 
             Equalizer[] result = new Equalizer[Channels];
             for (int i = 0; i < Channels; i++) {
-                Equalizer[] channelEQs = MeasurementPoints.SelectArray(x => {
+                IReadOnlyList<MeasuredPosition> points = MeasurementPoints;
+                if (!Channel.IsLFE(i, Channels)) {
+                    MeasuredPosition[] filtered = MeasurementPoints.Where(x => !x.LFEOnly).ToArray();
+                    if (filtered.Length != 0) {
+                        points = filtered;
+                    }
+                }
+
+                Equalizer[] channelEQs = points.SelectArray(x => {
                     Equalizer y = (Equalizer)x.FrequencyResponses[i].Clone();
                     y.DownsampleLogarithmically(BandCount, MinFreq, MaxFreq);
                     if (calibration != null) {

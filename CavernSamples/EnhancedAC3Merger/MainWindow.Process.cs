@@ -1,3 +1,4 @@
+using Cavern.Channels;
 using Cavern.Format;
 using VoidX.WPF;
 
@@ -25,7 +26,7 @@ partial class MainWindow {
     void CreateConsts() {
         inputs = [
             fl, fr, fc, lfe, sl, sr, // Bed order doesn't matter, it's handled by FFmpeg
-                flc, frc, rl, rr, wl, wr, tfl, tfr, tsl, tsr // Others are in E-AC-3 channel assignment order
+            flc, frc, rl, rr, wl, wr, tfl, tfr, tsl, tsr // Others are in E-AC-3 channel assignment order
         ];
         downmixPairs = [
             (flc, fl), (frc, fr), (rl, sl), (rr, sr), (wl, fl), (wr, fr), (tfl, fl), (tfr, fr), (tsl, sl), (tsr, sr)
@@ -35,19 +36,17 @@ partial class MainWindow {
     /// <summary>
     /// Perform the merging process.
     /// </summary>
-    void Process(TaskEngine engine, InputChannel[][] streams, string fileName) {
+    void Process(TaskEngine engine, ReferenceChannel[] layout, string fileName) {
         AudioReader[] files = GetFiles();
         Dictionary<InputChannel, int> fileMap = Associate(files);
-        EAC3MergingProc.ChannelSource[][] sources = new EAC3MergingProc.ChannelSource[streams.Length][];
-        for (int i = 0; i < streams.Length; i++) {
-            sources[i] = new EAC3MergingProc.ChannelSource[streams[i].Length];
-            for (int j = 0; j < streams[i].Length; j++) {
-                sources[i][j] = new(fileMap[streams[i][j]], streams[i][j].SelectedChannel, streams[i][j].TargetChannel);
-            }
+        EAC3MergingProc.ChannelSource[] sources = new EAC3MergingProc.ChannelSource[layout.Length];
+        for (int i = 0; i < layout.Length; i++) {
+            InputChannel input = inputs.First(x => x.Active && x.TargetChannel == layout[i]);
+            sources[i] = new(fileMap[input], input.SelectedChannel, input.TargetChannel);
         }
 
         try {
-            EAC3MergingProc.Process(files, sources, fileName, progress => engine.Progress = progress, ffmpeg);
+            EAC3MergingProc.Process(files, sources, fileName, progress => engine.Progress = progress, ffmpeg, Settings.Default.keepTempFiles);
         } catch (Exception e) {
             Error(e.Message);
         }

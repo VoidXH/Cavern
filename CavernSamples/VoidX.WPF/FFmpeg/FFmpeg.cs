@@ -1,13 +1,11 @@
-using System;
 using System.Diagnostics;
-using System.IO;
 
 namespace VoidX.WPF.FFmpeg;
 
 /// <summary>
 /// FFmpeg runner and locator.
 /// </summary>
-public abstract class FFmpeg {
+public class FFmpeg {
     /// <summary>
     /// In console mode, output less and launch in the same console.
     /// </summary>
@@ -65,9 +63,10 @@ public abstract class FFmpeg {
     }
 
     /// <summary>
-    /// Display the status of FFmpeg.
+    /// Display the status of FFmpeg. Override to show the status to the user.
     /// </summary>
-    public abstract void UpdateStatusText(string text);
+    /// <param name="text">The status text to display.</param>
+    public virtual void UpdateStatusText(string text) { }
 
     /// <summary>
     /// Checks if FFmpeg's executable is located at the selected directory and update the UI accordingly.

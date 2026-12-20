@@ -159,6 +159,21 @@ namespace Cavern.Format.Utilities {
         }
 
         /// <summary>
+        /// Copy a range of bits to a bitstream writer.
+        /// </summary>
+        /// <param name="target">Destination bitstream.</param>
+        /// <param name="from">First bit to copy, inclusive.</param>
+        /// <param name="to">Last bit to copy, exclusive.</param>
+        public void CopyRangeTo(BitPlanter target, int from, int to) {
+            int original = Position;
+            Position = from;
+            while (Position < to) {
+                target.Write(ReadBit());
+            }
+            Position = original;
+        }
+
+        /// <summary>
         /// Read only a single byte until the <paramref name="reference"/> big-endian value is found.
         /// </summary>
         public bool RollingIntCheckBE(ref int cache, int reference) {

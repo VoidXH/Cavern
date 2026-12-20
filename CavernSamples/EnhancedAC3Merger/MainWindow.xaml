@@ -8,6 +8,9 @@
         Title="Enhanced AC-3 Merger" Height="450" Width="920">
     <DockPanel>
         <Menu DockPanel.Dock="Top">
+            <MenuItem Header="_Settings">
+                <MenuItem Header="Keep temporary files" IsCheckable="true" IsChecked="{Binding Source={x:Static local:Settings.Default}, Path=keepTempFiles, Mode=TwoWay}"/>
+            </MenuItem>
             <MenuItem Header="_Help">
                 <MenuItem Header="_Colors" Click="HelpColors"/>
             </MenuItem>

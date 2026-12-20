@@ -21,11 +21,7 @@ public sealed class FFmpegGUI : FFmpeg {
     }
 
     /// <inheritdoc/>
-    public override void UpdateStatusText(string text) {
-        if (statusText != null) {
-            statusText.Text = text;
-        }
-    }
+    public override void UpdateStatusText(string text) => statusText?.Text = text;
 
     /// <summary>
     /// Prompts the user to select FFmpeg's location.

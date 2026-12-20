@@ -40,6 +40,10 @@ namespace Cavern.QuickEQ.Graphing.Overlays {
                 DrawRow(target, pos, gridWidth, color);
             }
 
+            if (target.StartFrequency <= 0) {
+                return;
+            }
+
             float logStart = MathF.Log10(target.StartFrequency),
                 logEnd = MathF.Log10(target.EndFrequency);
             for (int digit = (int)logStart, last = (int)logEnd; digit <= last; digit++) {

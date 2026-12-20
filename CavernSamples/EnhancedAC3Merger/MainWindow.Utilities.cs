@@ -1,7 +1,10 @@
 ﻿using System.Windows;
 
+using Cavern.Channels;
 using Cavern.Format;
 using Cavern.Utilities;
+
+using EnhancedAC3Merger.Logic;
 
 namespace EnhancedAC3Merger;
 
@@ -47,10 +50,10 @@ partial class MainWindow {
     }
 
     /// <summary>
-    /// Get the parts that have to be separated. Backwards-compatibility have to be provided, so override streams will
-    /// work according to the summary of <see cref="downmixPairs"/>.
+    /// Get the complete target layout for the merge. Backwards-compatibility has to be provided, so override streams
+    /// will work according to the summary of <see cref="downmixPairs"/>.
     /// </summary>
-    InputChannel[][] GetStreams() {
+    ReferenceChannel[] GetLayout() {
         if (!CheckPairing()) {
             Error("All channels must have their pairs also assigned.");
             return null;
@@ -62,7 +65,7 @@ partial class MainWindow {
             return null;
         }
 
-        List<InputChannel[]> result = [bedChannels];
+        ReferenceChannel[] fullLayout = bedChannels.SelectArray(channel => channel.TargetChannel);
         for (int i = 0; i < downmixPairs.Length; i += 2) {
             if (downmixPairs[i].newChannel.Active) {
                 if (!downmixPairs[i].overriddenChannel.Active) {
@@ -70,12 +73,12 @@ partial class MainWindow {
                         "should override the sides which are unavailable.");
                     return null;
                 }
-
-                result.Add([downmixPairs[i].overriddenChannel, downmixPairs[i + 1].overriddenChannel,
-                    downmixPairs[i].newChannel, downmixPairs[i + 1].newChannel]);
+                fullLayout = [.. fullLayout,
+                    downmixPairs[i].newChannel.TargetChannel,
+                    downmixPairs[i + 1].newChannel.TargetChannel];
             }
         }
-        return [.. result];
+        return fullLayout;
     }
 
     /// <summary>

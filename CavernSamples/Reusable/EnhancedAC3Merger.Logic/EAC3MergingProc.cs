@@ -1,6 +1,7 @@
 using Cavern.Channels;
 using Cavern.Format;
 using Cavern.Utilities;
+using Cavern.Format.Utilities.Downmixing;
 
 using VoidX.WPF.FFmpeg;
 
@@ -22,12 +23,25 @@ public static class EAC3MergingProc {
     /// Perform the merging process.
     /// </summary>
     /// <param name="files">The opened input files to read the channels from. This method takes ownership and disposes them.</param>
-    /// <param name="streams">The output streams; each stream lists the source channels of its output channels.</param>
+    /// <param name="channels">All available input channels and their target positions.</param>
     /// <param name="fileName">Path of the resulting E-AC-3 file.</param>
     /// <param name="progress">Reports the progress of the process from 0 to 1.</param>
     /// <param name="ffmpeg">The FFmpeg runner used to encode the intermediate WAV files to E-AC-3.</param>
-    public static void Process(AudioReader[] files, ChannelSource[][] streams, string fileName, Action<double> progress, FFmpeg ffmpeg) {
+    public static void Process(AudioReader[] files, ChannelSource[] channels, string fileName, Action<double> progress, FFmpeg ffmpeg) =>
+        Process(files, channels, fileName, progress, ffmpeg, false);
+
+    /// <summary>
+    /// Perform the merging process.
+    /// </summary>
+    /// <param name="files">The opened input files to read the channels from. This method takes ownership and disposes them.</param>
+    /// <param name="channels">All available input channels and their target positions.</param>
+    /// <param name="fileName">Path of the resulting E-AC-3 file.</param>
+    /// <param name="progress">Reports the progress of the process from 0 to 1.</param>
+    /// <param name="ffmpeg">The FFmpeg runner used to encode the intermediate WAV files to E-AC-3.</param>
+    /// <param name="keepTempFiles">If true, the intermediate WAV files are not deleted after merging.</param>
+    public static void Process(AudioReader[] files, ChannelSource[] channels, string fileName, Action<double> progress, FFmpeg ffmpeg, bool keepTempFiles) {
         progress(0);
+        ChannelSource[][] streams = GetStreams(channels);
         (long length, int sampleRate) = PrepareFiles(files);
         float[][][] channelCache = CreateChannelCache(files);
 
@@ -80,10 +94,16 @@ public static class EAC3MergingProc {
             };
             config.AddInputFile(outputFiles[i]);
             config.SetCodec(FFmpegStream.Audio, "eac3");
+            if (streams[i].Length == 4) {
+                config.AddArgument(new FFmpegArgument("-channel_coupling", "0"));
+                config.AddArgument(new FFmpegArgument("-channel_layout", "4.0"));
+            }
             config.SetOverwrite(true);
 
             ffmpeg.Launch(config.ToString());
-            File.Delete(outputFiles[i]);
+            if (!keepTempFiles) {
+                File.Delete(outputFiles[i]);
+            }
             finalSources[i] = File.OpenRead(config.OutputFile);
         }
 
@@ -102,12 +122,33 @@ public static class EAC3MergingProc {
 
         for (int i = 0; i < outputs.Length; i++) {
             finalSources[i].Close();
-            File.Delete($"{baseOutputName} {i}.ac3");
+            if (!keepTempFiles) {
+                File.Delete($"{baseOutputName} {i}.ec3");
+            }
         }
         for (int i = 0; i < files.Length; i++) {
             files[i].Dispose();
         }
         progress(1);
+    }
+
+    /// <summary>
+    /// Selects the input channels for every Enhanced AC-3 primary bed and override stream.
+    /// </summary>
+    /// <param name="layout">All available input channels and their target positions.</param>
+    /// <returns>Each output stream and the input channels it contains.</returns>
+    static ChannelSource[][] GetStreams(ChannelSource[] layout) {
+        ReferenceChannel[][] steps = new EnhancedAC3DownmixStepsCreator().GetResultingSteps(layout.SelectArray(source => source.TargetChannel));
+        ChannelSource[][] streams = new ChannelSource[steps.Length][];
+        for (int i = 0; i < steps.Length; i++) {
+            streams[i] = new ChannelSource[steps[i].Length];
+            for (int j = 0; j < steps[i].Length; j++) {
+                ChannelSource source = Array.Find(layout, candidate => candidate.TargetChannel == steps[i][j]) ??
+                    throw new InvalidOperationException($"The {steps[i][j]} channel is missing from the merge.");
+                streams[i][j] = source;
+            }
+        }
+        return streams;
     }
 
     /// <summary>

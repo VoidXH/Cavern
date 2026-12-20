@@ -58,7 +58,7 @@ namespace Cavern.Format.Utilities.Downmixing {
 
         /// <summary>
         /// Returns the channels each created downmix step will hold for a mix containing <paramref name="channels"/>.
-        /// Each entry holds the channels of one downmix step, sorted by <see cref="ReferenceChannel"/>, in the order the steps are created.
+        /// Each entry holds the channels of one downmix step, in the order the steps are created.
         /// </summary>
         public ReferenceChannel[][] GetResultingSteps(IEnumerable<ReferenceChannel> channels) {
             HashSet<ReferenceChannel> available = new HashSet<ReferenceChannel>(channels);
@@ -98,16 +98,17 @@ namespace Cavern.Format.Utilities.Downmixing {
         }
 
         /// <summary>
-        /// Flattens and sorts the channels participating in a downmix step.
+        /// Flattens the channels participating in a downmix step, preserving pair order.
         /// </summary>
-        /// <param name="targets">The target pairs selected for a downmix step.</param>
+        /// <param name="targets">The target pairs selected for a downmix step, in reverse priority order.</param>
         static ReferenceChannel[] GetStepChannels((ReferenceChannel from, ReferenceChannel to)[] targets) {
-            HashSet<ReferenceChannel> stepChannels = new HashSet<ReferenceChannel>();
-            foreach ((ReferenceChannel from, ReferenceChannel to) in targets) {
-                stepChannels.Add(from);
+            List<ReferenceChannel> stepChannels = new List<ReferenceChannel>();
+            for (int i = targets.Length - 1; i >= 0; i--) {
+                (ReferenceChannel from, ReferenceChannel to) = targets[i];
                 stepChannels.Add(to);
+                stepChannels.Add(from);
             }
-            return stepChannels.OrderBy(channel => channel).ToArray();
+            return stepChannels.ToArray();
         }
 
         /// <summary>

@@ -32,6 +32,11 @@ namespace Cavern.QuickEQ.Measurement {
         public int Channels => FrequencyResponses.Length;
 
         /// <summary>
+        /// If true, this measurement is only counted in the averaging of LFE channels, and is excluded from the averages of all other channels.
+        /// </summary>
+        public bool LFEOnly { get; set; }
+
+        /// <summary>
         /// Parse a single positions's measurement data from <paramref name="impulseResponses"/> without an FFT optimization object.
         /// </summary>
         /// <param name="mic">Identifier of the microphone used - can be anything if there's only a single mic.</param>

@@ -45,9 +45,9 @@ namespace Cavern.Format.Transcoders {
             /// <summary>
             /// Create all required objects for an E-AC-3 stream.
             /// </summary>
-            public Source(Stream source) {
+            public Source(Stream source, bool decodeBody) {
                 Header = new EnhancedAC3Header();
-                Body = new EnhancedAC3Body(Header);
+                Body = decodeBody ? new EnhancedAC3Body(Header) : null;
                 Reader = BlockBuffer<byte>.Create(source, FormatConsts.blockSize);
                 Frame = Header.Decode(Reader);
                 ChannelCount = Header.GetChannelArrangement().Length;
@@ -87,7 +87,7 @@ namespace Cavern.Format.Transcoders {
             this.layout = layout;
             int totalChannels = 0;
             for (int i = 0; i < sources.Length; i++) {
-                this.sources[i] = new Source(sources[i]);
+                this.sources[i] = new Source(sources[i], i != 0);
                 totalChannels += this.sources[i].ChannelCount;
             }
             if (totalChannels != layout.Length) {
@@ -105,20 +105,24 @@ namespace Cavern.Format.Transcoders {
             for (int i = 0; i < sources.Length; i++) {
                 Source source = sources[i];
                 BitPlanter encoder = source.Header.Encode();
-                for (int block = 0; block < source.Header.Blocks; block++) {
-                    if (block == 0) {
-                        source.Body.PrepareUpdate(source.Frame);
-                    }
-                    EnhancedAC3Body stateBefore = source.Body.CreateEncodeBackup();
-                    source.Body.DecodeAudioBlock(block);
-                    EnhancedAC3Body stateAfter = source.Body.CreateEncodeBackup();
+                if (i == 0) {
+                    source.Frame.CopyRangeTo(encoder, source.Frame.Position, source.Frame.BackPosition - 32);
+                } else {
+                    for (int block = 0; block < source.Header.Blocks; block++) {
+                        if (block == 0) {
+                            source.Body.PrepareUpdate(source.Frame);
+                        }
+                        EnhancedAC3Body stateBefore = source.Body.CreateEncodeBackup();
+                        source.Body.DecodeAudioBlock(block);
+                        EnhancedAC3Body stateAfter = source.Body.CreateEncodeBackup();
 
-                    source.Body.RestoreEncodeBackup(stateBefore);
-                    if (block == 0) {
-                        source.Body.PrepareUpdate(encoder);
+                        source.Body.RestoreEncodeBackup(stateBefore);
+                        if (block == 0) {
+                            source.Body.PrepareUpdate(encoder);
+                        }
+                        source.Body.EncodeAudioBlock(encoder, block);
+                        source.Body.RestoreEncodeBackup(stateAfter);
                     }
-                    source.Body.EncodeAudioBlock(encoder, block);
-                    source.Body.RestoreEncodeBackup(stateAfter);
                 }
                 encoder.Write(0, source.Header.WordsPerSyncframe * 16 - encoder.BitsWritten - 16 /* CRC */); // Padding
                 encoder.Write(encoder.CalculateCRC16(16, 0x8005), 16);

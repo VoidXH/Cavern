@@ -46,5 +46,17 @@ namespace EnhancedAC3Merger {
                 this["lastFile"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool keepTempFiles {
+            get {
+                return ((bool)(this["keepTempFiles"]));
+            }
+            set {
+                this["keepTempFiles"] = value;
+            }
+        }
     }
 }

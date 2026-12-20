@@ -102,12 +102,12 @@ public class DownmixStepsCreator_Tests {
         // The applied sum lands in the remainder frame
         Assert.AreEqual(7f, result[0][ReferenceChannel.FrontCenter][0]); // FC(4) + TFC(3)
 
-        // First mix last: RL, RR, SL, SR (found from end of Steps, sorted by ReferenceChannel)
+        // First mix last: SL, RL, SR, RR (pair order: to-channel first for each pair, pairs in Steps priority order)
         CollectionAssert.AreEqual(new ReferenceChannel[] {
-            ReferenceChannel.RearLeft,
-            ReferenceChannel.RearRight,
             ReferenceChannel.SideLeft,
+            ReferenceChannel.RearLeft,
             ReferenceChannel.SideRight,
+            ReferenceChannel.RearRight,
         }, result[2].Layout.ToArray());
         Assert.AreEqual(6f, result[2][ReferenceChannel.RearLeft][0]);
         Assert.AreEqual(7f, result[2][ReferenceChannel.RearRight][0]);
@@ -164,11 +164,11 @@ public class DownmixStepsCreator_Tests {
         Assert.IsTrue(IsDirac(result[0][ReferenceChannel.SideLeft], (int)ReferenceChannel.SideLeft));
         Assert.IsTrue(IsDirac(result[0][ReferenceChannel.SideRight], (int)ReferenceChannel.SideRight));
 
-        // Step frame: L R TFL TFR sorted by ReferenceChannel (pre-mix snapshot)
+        // Step frame: FL TFL FR TFR (pair order: to-channel first for each pair, pairs in Steps priority order)
         CollectionAssert.AreEqual(new ReferenceChannel[] {
             ReferenceChannel.FrontLeft,
-            ReferenceChannel.FrontRight,
             ReferenceChannel.TopFrontLeft,
+            ReferenceChannel.FrontRight,
             ReferenceChannel.TopFrontRight,
         }, result[1].Layout.ToArray());
         Assert.IsTrue(IsDirac(result[1][ReferenceChannel.FrontLeft], (int)ReferenceChannel.FrontLeft));
@@ -213,11 +213,11 @@ public class DownmixStepsCreator_Tests {
         Assert.AreEqual(1f, result[0][ReferenceChannel.SideRight][(int)ReferenceChannel.RearRight]);
         Assert.AreEqual(1f, result[0][ReferenceChannel.SideRight][(int)ReferenceChannel.WideRight]);
 
-        // Second produced step: WL WR SL SR sorted. SL/SR already received RL/RR from step 1.
+        // Second produced step: SL WL SR WR (pair order: to-channel first for each pair, pairs in Steps priority order). SL/SR already received RL/RR from step 1.
         CollectionAssert.AreEqual(new ReferenceChannel[] {
             ReferenceChannel.SideLeft,
-            ReferenceChannel.SideRight,
             ReferenceChannel.WideLeft,
+            ReferenceChannel.SideRight,
             ReferenceChannel.WideRight,
         }, result[1].Layout.ToArray());
         Assert.AreEqual(1f, result[1][ReferenceChannel.SideLeft][(int)ReferenceChannel.SideLeft]);
@@ -227,12 +227,12 @@ public class DownmixStepsCreator_Tests {
         Assert.IsTrue(IsDirac(result[1][ReferenceChannel.WideLeft], (int)ReferenceChannel.WideLeft));
         Assert.IsTrue(IsDirac(result[1][ReferenceChannel.WideRight], (int)ReferenceChannel.WideRight));
 
-        // First mix last: RL RR SL SR sorted (pre-mix snapshot)
+        // First mix last: SL RL SR RR (pair order: to-channel first for each pair, pairs in Steps priority order) (pre-mix snapshot)
         CollectionAssert.AreEqual(new ReferenceChannel[] {
-            ReferenceChannel.RearLeft,
-            ReferenceChannel.RearRight,
             ReferenceChannel.SideLeft,
+            ReferenceChannel.RearLeft,
             ReferenceChannel.SideRight,
+            ReferenceChannel.RearRight,
         }, result[2].Layout.ToArray());
         Assert.IsTrue(IsDirac(result[2][ReferenceChannel.RearLeft], (int)ReferenceChannel.RearLeft));
         Assert.IsTrue(IsDirac(result[2][ReferenceChannel.RearRight], (int)ReferenceChannel.RearRight));

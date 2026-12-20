@@ -62,8 +62,8 @@ public partial class MainWindow : Window {
             return;
         }
 
-        InputChannel[][] streams = GetStreams();
-        if (streams == null) {
+        ReferenceChannel[] layout = GetLayout();
+        if (layout == null) {
             return;
         }
 
@@ -71,7 +71,7 @@ public partial class MainWindow : Window {
             Filter = "E-AC-3 files|*.ec3"
         };
         if (saver.ShowDialog().Value) {
-            runner.Run(() => Process(runner, streams, saver.FileName));
+            runner.Run(() => Process(runner, layout, saver.FileName));
         }
     }
 
