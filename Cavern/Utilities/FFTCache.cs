@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Numerics;
-using System.Threading;
 
 namespace Cavern.Utilities {
     /// <summary>
@@ -61,6 +60,11 @@ namespace Cavern.Utilities {
         static readonly int[] refcounts = new int[30];
 
         /// <summary>
+        /// Guards all writes to the shared static state: the cos/sin twiddle arrays, the even/odd split arrays and the SIMD masks.
+        /// </summary>
+        static readonly object staticLock = new object();
+
+        /// <summary>
         /// FFT cache constructor.
         /// </summary>
         public FFTCache(int size) {
@@ -98,7 +102,10 @@ namespace Cavern.Utilities {
             if (!CavernAmp.IsMono()) {
                 EnsureMasks();
             }
-            CreateCacheArrays(size);
+
+            lock (staticLock) {
+                CreateCacheArrays(size);
+            }
         }
 
         /// <summary>
@@ -109,13 +116,19 @@ namespace Cavern.Utilities {
                 return;
             }
 
-            float[] maskSource = new float[Vector<float>.Count + 1];
-            for (int i = 0; i < maskSource.Length; i++) {
-                int odd = i & 1;
-                maskSource[i] = odd;
+            lock (staticLock) {
+                if (evenMask[1] != 0) {
+                    return;
+                }
+
+                float[] maskSource = new float[Vector<float>.Count + 1];
+                for (int i = 0; i < maskSource.Length; i++) {
+                    int odd = i & 1;
+                    maskSource[i] = odd;
+                }
+                evenMask = new Vector<float>(maskSource, 1);
+                oddMask = new Vector<float>(maskSource);
             }
-            evenMask = new Vector<float>(maskSource, 1);
-            oddMask = new Vector<float>(maskSource);
         }
 
         /// <summary>
@@ -147,7 +160,7 @@ namespace Cavern.Utilities {
         ~FFTCache() => ReleaseCache();
 
         /// <summary>
-        /// Release the static cos/sin cache arrays and decrement refcounts.
+        /// Decrement the refcounts of the static cos/sin cache arrays this instance was using.
         /// </summary>
         void ReleaseCache() {
             if (Native != IntPtr.Zero) {
@@ -156,33 +169,9 @@ namespace Cavern.Utilities {
 
             for (int i = 0, c = QMath.Log2(Size); i < c; i++) {
                 lock (refcounts) {
-                    if (--refcounts[i] == 0) {
-                        cos[i] = null;
-                        sin[i] = null;
-                    }
+                    refcounts[i]--;
                 }
             }
         }
-    }
-
-    /// <summary>
-    /// Thread-safe version of <see cref="FFTCache"/>. Uses its own split cache arrays. Use one instance per thread.
-    /// </summary>
-    /// <remarks>With <see cref="CavernAmp"/>, all <see cref="FFTCache"/>s are thread-safe.</remarks>
-    public sealed class ThreadSafeFFTCache : FFTCache {
-        /// <summary>
-        /// Preallocated even split arrays.
-        /// </summary>
-        internal override Complex[][] Even { get; } = new Complex[30][];
-
-        /// <summary>
-        /// Preallocated odd split arrays.
-        /// </summary>
-        internal override Complex[][] Odd { get; } = new Complex[30][];
-
-        /// <summary>
-        /// Thread-safe <see cref="FFTCache"/> constructor. Does not reference shared split arrays.
-        /// </summary>
-        public ThreadSafeFFTCache(int size) : base(size) { }
     }
 }

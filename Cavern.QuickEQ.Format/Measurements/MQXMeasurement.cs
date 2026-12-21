@@ -93,7 +93,7 @@ namespace Cavern.Format.Measurements {
 
             int cacheSize = parsed.First().Value[0].impulseResponse.Length;
             if (multithreaded) {
-                FFTCachePool pool = new FFTCachePool(cacheSize);
+                using FFTCachePool pool = new FFTCachePool(cacheSize);
                 Positions = parsed.SelectArray((x, mic) => {
                     x.Value.Sort();
                     return new MeasuredPosition(mic, new MultichannelWaveform(x.Value.SelectArray(x => x.impulseResponse)), SampleRate, pool);

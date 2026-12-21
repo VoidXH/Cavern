@@ -20,7 +20,7 @@ namespace Cavern.QuickEQ.Measurement {
         /// <exception cref="DifferentSignalLengthsException">The measurement signal's length doesn't equal the length of recorded measurements.</exception>
         public static MultichannelWaveform[] GetExcitements(this IReadOnlyList<MeasuredPosition> measurements, int reference, float[] measurementSignal,
             bool multithreaded) {
-            FFTCachePool pool = new FFTCachePool(measurementSignal.Length);
+            using FFTCachePool pool = new FFTCachePool(measurementSignal.Length);
             FFTCache cache = pool.Lease();
             Complex[] referenceFFT = Measurements.FFT(measurementSignal, cache);
             pool.Return(cache);
