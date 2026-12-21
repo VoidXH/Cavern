@@ -1,6 +1,7 @@
-﻿using System;
+using System;
 using System.Runtime.CompilerServices;
 
+using Cavern.Filters;
 using Cavern.QuickEQ.Utilities;
 using Cavern.Utilities;
 using Cavern.Utilities.Threading;
@@ -12,16 +13,30 @@ namespace Cavern.QuickEQ.Measurement {
     /// </summary>
     public static class DelayCalculation {
         /// <summary>
+        /// The fixed highpass frequency in Hz that <see cref="DelayDeterminationType.ImpulsePeakBandpassed"/> applies before peak detection.
+        /// </summary>
+        public static double ImpulsePeakBandpassHighpass { get; set; } = 40;
+
+        /// <summary>
+        /// The fixed lowpass frequency in Hz that <see cref="DelayDeterminationType.ImpulsePeakBandpassed"/> applies before peak detection.
+        /// </summary>
+        public static double ImpulsePeakBandpassLowpass { get; set; } = 120;
+
+        /// <summary>
         /// Get the delay of an <paramref name="impulseResponse"/> by a determined <paramref name="method"/>.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static float Get(float[] impulseResponse, DelayDeterminationType method) => Get(impulseResponse, method, 1, 2);
+        public static float Get(float[] impulseResponse, DelayDeterminationType method) => method == DelayDeterminationType.ImpulsePeakBandpassed
+            ? GetImpulsePeakBandpassedDelay(impulseResponse, Listener.DefaultSampleRate)
+            : Get(impulseResponse, method, 1, 2);
 
         /// <summary>
         /// Get the delay of an <paramref name="impulseResponse"/> by a determined <paramref name="method"/>. Better performance is achieved with an <see cref="FFTCache"/>.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static float Get(float[] impulseResponse, DelayDeterminationType method, FFTCache cache) => Get(impulseResponse, method, cache, 1, 2);
+        public static float Get(float[] impulseResponse, DelayDeterminationType method, FFTCache cache) => method == DelayDeterminationType.ImpulsePeakBandpassed
+            ? GetImpulsePeakBandpassedDelay(impulseResponse, Listener.DefaultSampleRate)
+            : Get(impulseResponse, method, cache, 1, 2);
 
         /// <summary>
         /// Get the delay of an <paramref name="impulseResponse"/> by a determined <paramref name="method"/> with explicit frequency range parameters.
@@ -41,6 +56,7 @@ namespace Cavern.QuickEQ.Measurement {
             DelayDeterminationType.SlopeWindowed => GetSlopeWindowedDelay(impulseResponse),
             DelayDeterminationType.ImpulsePeak => GetImpulsePeakDelay(impulseResponse),
             DelayDeterminationType.ImpulseEnvelopePeak => GetImpulseEnvelopePeakDelay(impulseResponse),
+            DelayDeterminationType.ImpulsePeakBandpassed => GetImpulsePeakBandpassedDelay(impulseResponse, sampleRate),
             _ => throw new NotImplementedException(),
         };
 
@@ -48,13 +64,17 @@ namespace Cavern.QuickEQ.Measurement {
         /// Get the delay of a <paramref name="transferFunction"/> by a determined <paramref name="method"/>.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static float Get(Complex[] transferFunction, DelayDeterminationType method) => Get(transferFunction, method, 1, 2);
+        public static float Get(Complex[] transferFunction, DelayDeterminationType method) => method == DelayDeterminationType.ImpulsePeakBandpassed
+            ? GetImpulsePeakBandpassedDelay(transferFunction, Listener.DefaultSampleRate)
+            : Get(transferFunction, method, 1, 2);
 
         /// <summary>
         /// Get the delay of a <paramref name="transferFunction"/> by a determined <paramref name="method"/>. Better performance is achieved with an <see cref="FFTCache"/>.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static float Get(Complex[] transferFunction, DelayDeterminationType method, FFTCache cache) => Get(transferFunction, method, cache, 1, 2);
+        public static float Get(Complex[] transferFunction, DelayDeterminationType method, FFTCache cache) => method == DelayDeterminationType.ImpulsePeakBandpassed
+            ? GetImpulsePeakBandpassedDelay(transferFunction, cache, Listener.DefaultSampleRate)
+            : Get(transferFunction, method, cache, 1, 2);
 
         /// <summary>
         /// Get the delay of a <paramref name="transferFunction"/> by a determined <paramref name="method"/> with explicit frequency range parameters.
@@ -74,17 +94,27 @@ namespace Cavern.QuickEQ.Measurement {
             DelayDeterminationType.SlopeWindowed => GetSlopeWindowedDelay(transferFunction, cache),
             DelayDeterminationType.ImpulsePeak => GetImpulsePeakDelay(transferFunction, cache),
             DelayDeterminationType.ImpulseEnvelopePeak => GetImpulseEnvelopePeakDelay(transferFunction, cache),
+            DelayDeterminationType.ImpulsePeakBandpassed => GetImpulsePeakBandpassedDelay(transferFunction, cache, sampleRate),
             _ => throw new NotImplementedException(),
         };
 
         /// <summary>
         /// Get the delay of each channel of a <paramref name="multichannel"/> impulse response by a determined <paramref name="method"/>.
         /// </summary>
-        public static float[] Get(MultichannelWaveform multichannel, DelayDeterminationType method, FFTCachePool pool, bool multithreaded) {
+        public static float[] Get(MultichannelWaveform multichannel, DelayDeterminationType method, FFTCachePool pool, bool multithreaded) =>
+            Get(multichannel, method, pool, multithreaded, Listener.DefaultSampleRate);
+
+        /// <summary>
+        /// Get the delay of each channel of a <paramref name="multichannel"/> impulse response by a determined <paramref name="method"/>,
+        /// using an explicit <paramref name="sampleRate"/> for methods that depend on it, like <see cref="DelayDeterminationType.ImpulsePeakBandpassed"/>.
+        /// </summary>
+        public static float[] Get(MultichannelWaveform multichannel, DelayDeterminationType method, FFTCachePool pool, bool multithreaded, int sampleRate) {
             float[] result = new float[multichannel.Channels];
             Parallelizer.ForUnchecked(0, multichannel.Channels, i => {
                 FFTCache cache = pool.Lease();
-                result[i] = Get(multichannel[i], method, cache);
+                result[i] = method == DelayDeterminationType.ImpulsePeakBandpassed
+                    ? GetImpulsePeakBandpassedDelay(multichannel[i], sampleRate)
+                    : Get(multichannel[i], method, cache);
                 pool.Return(cache);
             }, multithreaded);
             return result;
@@ -93,11 +123,20 @@ namespace Cavern.QuickEQ.Measurement {
         /// <summary>
         /// Get the delay of each channel of a <paramref name="multichannel"/> transfer function by a determined <paramref name="method"/>.
         /// </summary>
-        public static float[] Get(MultichannelTransferFunction multichannel, DelayDeterminationType method, FFTCachePool pool, bool multithreaded) {
+        public static float[] Get(MultichannelTransferFunction multichannel, DelayDeterminationType method, FFTCachePool pool, bool multithreaded) =>
+            Get(multichannel, method, pool, multithreaded, Listener.DefaultSampleRate);
+
+        /// <summary>
+        /// Get the delay of each channel of a <paramref name="multichannel"/> transfer function by a determined <paramref name="method"/>,
+        /// using an explicit <paramref name="sampleRate"/> for methods that depend on it, like <see cref="DelayDeterminationType.ImpulsePeakBandpassed"/>.
+        /// </summary>
+        public static float[] Get(MultichannelTransferFunction multichannel, DelayDeterminationType method, FFTCachePool pool, bool multithreaded, int sampleRate) {
             float[] result = new float[multichannel.Channels];
             Parallelizer.ForUnchecked(0, multichannel.Channels, i => {
                 FFTCache cache = pool.Lease();
-                result[i] = Get(multichannel[i], method, cache);
+                result[i] = method == DelayDeterminationType.ImpulsePeakBandpassed
+                    ? GetImpulsePeakBandpassedDelay(multichannel[i], cache, sampleRate)
+                    : Get(multichannel[i], method, cache);
                 pool.Return(cache);
             }, multithreaded);
             return result;
@@ -135,6 +174,16 @@ namespace Cavern.QuickEQ.Measurement {
         public static int GetImpulseEnvelopePeakDelay(float[] impulseResponse) {
             float[] envelope = Measurements.GetEnvelope(impulseResponse);
             return GetImpulsePeakDelay(envelope);
+        }
+
+        /// <summary>
+        /// Get the delay of an <paramref name="impulseResponse"/> by the highest absolute value sample after bandpassing it with a fixed
+        /// <see cref="ImpulsePeakBandpassHighpass"/>-<see cref="ImpulsePeakBandpassLowpass"/> Hz bandpass filter with default settings, which makes the peak detection robust against high-frequency noise and ringing.
+        /// </summary>
+        public static int GetImpulsePeakBandpassedDelay(float[] impulseResponse, int sampleRate) {
+            float[] bandpassed = impulseResponse.FastClone();
+            new BandpassFlat(ImpulsePeakBandpassHighpass, ImpulsePeakBandpassLowpass, sampleRate).Process(bandpassed);
+            return GetImpulsePeakDelay(bandpassed);
         }
 
         /// <summary>
@@ -199,5 +248,21 @@ namespace Cavern.QuickEQ.Measurement {
             float[] impulseResponse = transferFunction.GetRealIFFT(cache);
             return GetImpulseEnvelopePeakDelay(impulseResponse);
         }
+
+        /// <summary>
+        /// Get the delay of a <paramref name="transferFunction"/> by the highest absolute value sample of its impulse response after bandpassing it with a fixed
+        /// <see cref="ImpulsePeakBandpassHighpass"/>-<see cref="ImpulsePeakBandpassLowpass"/> Hz bandpass filter with default settings, which makes the peak detection robust against high-frequency noise and ringing.
+        /// </summary>
+        public static int GetImpulsePeakBandpassedDelay(Complex[] transferFunction, int sampleRate) {
+            using FFTCache cache = new FFTCache(transferFunction.Length);
+            return GetImpulsePeakBandpassedDelay(transferFunction, cache, sampleRate);
+        }
+
+        /// <summary>
+        /// Get the delay of a <paramref name="transferFunction"/> by the highest absolute value sample of its impulse response after bandpassing it with a fixed
+        /// <see cref="ImpulsePeakBandpassHighpass"/>-<see cref="ImpulsePeakBandpassLowpass"/> Hz bandpass filter with default settings, which makes the peak detection robust against high-frequency noise and ringing.
+        /// </summary>
+        public static int GetImpulsePeakBandpassedDelay(Complex[] transferFunction, FFTCache cache, int sampleRate) =>
+            GetImpulsePeakBandpassedDelay(transferFunction.GetRealIFFT(cache), sampleRate);
     }
 }
