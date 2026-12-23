@@ -30,7 +30,7 @@ public partial class MainWindow {
     /// Try to load a HRIR file and return true on success.
     /// If the file is invalid, an optional error message popup can be displayed.
     /// </summary>
-    static bool TryLoadHRIR(bool popupOnError) {
+    bool TryLoadHRIR(bool popupOnError) {
         RIFFWaveReader file;
         try {
             file = new RIFFWaveReader(Settings.Default.hrirPath);

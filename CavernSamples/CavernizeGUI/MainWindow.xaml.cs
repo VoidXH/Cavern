@@ -130,18 +130,18 @@ public partial class MainWindow : Window {
     /// <summary>
     /// Displays an error message.
     /// </summary>
-    static void Error(string message) {
+    void Error(string message) {
         if (Program.ConsoleMode) {
             Console.Error.WriteLine(message);
-        } else {
-            MessageBox.Show(message, language["Error"], MessageBoxButton.OK, MessageBoxImage.Error);
+            return;
         }
+        Dispatcher.Invoke(() => MessageBox.Show(message, language["Error"], MessageBoxButton.OK, MessageBoxImage.Error));
     }
 
     /// <summary>
     /// Displays an exception.
     /// </summary>
-    static void Error(Exception exception) {
+    void Error(Exception exception) {
         if (exception is InvalidExportChannelException iece && iece.Bypassable) {
             Error(string.Format(language["ExIEC"], string.Join(", ", iece.Channels)));
         } else {
