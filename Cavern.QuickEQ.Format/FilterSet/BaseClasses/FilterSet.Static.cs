@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 using Cavern.Channels;
 
@@ -48,7 +48,6 @@ namespace Cavern.Format.FilterSet {
                 FilterSetTarget.MultEQXIIR => new MultEQXIIRFilterSet(channels, sampleRate),
                 FilterSetTarget.MultEQXRaw => new MultEQXRawFilterSet(channels, sampleRate),
                 FilterSetTarget.MultEQXTarget => new MultEQXTargetFilterSet(channels, sampleRate),
-                FilterSetTarget.MultEQXT32 => new MultEQXT32FilterSet(channels, sampleRate),
                 FilterSetTarget.YamahaRXA => new YamahaRXAFilterSet(channels, sampleRate),
                 FilterSetTarget.YPAO => new YPAOFilterSet(channels, sampleRate),
                 FilterSetTarget.YPAOLite => new YPAOLiteFilterSet(channels, sampleRate),
@@ -104,7 +103,6 @@ namespace Cavern.Format.FilterSet {
                 FilterSetTarget.MultEQXIIR => new MultEQXIIRFilterSet(channels, sampleRate),
                 FilterSetTarget.MultEQXRaw => new MultEQXRawFilterSet(channels, sampleRate),
                 FilterSetTarget.MultEQXTarget => new MultEQXTargetFilterSet(channels, sampleRate),
-                FilterSetTarget.MultEQXT32 => new MultEQXT32FilterSet(channels, sampleRate),
                 FilterSetTarget.YamahaRXA => new YamahaRXAFilterSet(channels, sampleRate),
                 FilterSetTarget.YPAO => new YPAOFilterSet(channels, sampleRate),
                 FilterSetTarget.YPAOLite => new YPAOLiteFilterSet(channels, sampleRate),

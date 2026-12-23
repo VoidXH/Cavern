@@ -50,7 +50,6 @@ namespace Cavern.Format.FilterSet {
             FilterSetTarget.MultEQXIIR => null,
             FilterSetTarget.MultEQXRaw => "MultEQ-X - peaking EQ",
             FilterSetTarget.MultEQXTarget => "MultEQ-X - filter curves",
-            FilterSetTarget.MultEQXT32 => "MultEQ XT32",
             FilterSetTarget.YamahaRXA => "Yamaha RX-A series",
             FilterSetTarget.YPAO => "Yamaha RX series",
             FilterSetTarget.YPAOLite => "Yamaha CX-A series",

@@ -173,10 +173,6 @@ namespace Cavern.Format.FilterSet {
         /// </summary>
         MultEQXTarget,
         /// <summary>
-        /// Audyssey MultEQ XT32 configuration (.ady).
-        /// </summary>
-        MultEQXT32,
-        /// <summary>
         /// Yamaha RX-A series AVRs.
         /// </summary>
         YamahaRXA,
