@@ -147,10 +147,10 @@ public partial class GraphRendererControl : UserControl {
     /// </summary>
     public void Normalize() {
         Renderer.Normalize();
-        float peak = Renderer.Peak;
-        float dynamicRange = Renderer.DynamicRange;
-        Peak = peak;
-        DynamicRange = dynamicRange;
+        float oldPeak = Renderer.Peak;
+        float oldDynamicRange = Renderer.DynamicRange;
+        Peak = oldPeak;
+        DynamicRange = oldDynamicRange;
         InvalidateImage();
     }
 

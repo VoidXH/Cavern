@@ -97,10 +97,6 @@ namespace Cavern.Format.Measurements {
         }
 
         /// <summary>
-        /// Get the impulse response of a single channel's <paramref name="channelData"/> at a given <paramref name="positionKey"/>.
-        /// </summary>
-        /// <returns>The measured impulse response, or <c>null</c> when the channel has no measured data for the position.</returns>
-        /// <summary>
         /// Get the <see cref="ReferenceChannel"/> for an Audyssey MultEQ XT32 channel <paramref name="commandId"/>.
         /// </summary>
         /// <param name="commandId">Channel command identifier from the ADY file</param>
