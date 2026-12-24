@@ -4,11 +4,25 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              mc:Ignorable="d"
-             d:DesignWidth="800" d:DesignHeight="450">
-    <Grid>
-        <Image Name="image" x:FieldModifier="protected"/>
+             d:DesignWidth="800" d:DesignHeight="450"
+             xmlns:controls="clr-namespace:Cavern.WPF.Controls">
+    <Grid Name="container">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <Image Name="image" x:FieldModifier="protected" Grid.Row="0" Grid.Column="1"/>
+        <controls:GainAxis x:Name="gainAxis" Grid.Row="0" Grid.Column="0" HorizontalAlignment="Right"/>
+        <controls:FrequencyAxis x:Name="frequencyAxis" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                               HorizontalAlignment="Stretch" VerticalAlignment="Bottom"/>
+
         <Border x:Name="legendBorder" Background="#80000000" CornerRadius="3" Padding="6,3" Margin="8"
-                VerticalAlignment="Top" HorizontalAlignment="Right"
+                VerticalAlignment="Top" HorizontalAlignment="Right" Grid.Row="0" Grid.Column="1"
                 Visibility="Collapsed">
             <ItemsControl x:Name="legend" Visibility="Collapsed">
                 <ItemsControl.ItemTemplate>

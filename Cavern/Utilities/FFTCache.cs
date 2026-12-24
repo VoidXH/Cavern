@@ -6,8 +6,7 @@ namespace Cavern.Utilities {
     /// Precalculated constants and preallocated recursion arrays for a given FFT size.
     /// </summary>
     /// <remarks>Avoid simultaneously calculating two FFTs (since the split arrays are shared),
-    /// unless you use <see cref="ThreadSafeFFTCache"/>.
-    /// </remarks>
+    /// unless you use <see cref="ThreadSafeFFTCache"/>.</remarks>
     public class FFTCache : IDisposable {
         /// <summary>
         /// Number of samples in an FFT this cache can maximally handle.
@@ -42,12 +41,24 @@ namespace Cavern.Utilities {
         /// <summary>
         /// Alternating 1s and 0s up to the maximum vector length supported by the CLR and the CPU.
         /// </summary>
-        internal static Vector<float> evenMask;
+        internal static readonly Vector<float> evenMask;
 
         /// <summary>
         /// Alternating 0s and 1s up to the maximum vector length supported by the CLR and the CPU.
         /// </summary>
-        internal static Vector<float> oddMask;
+        internal static readonly Vector<float> oddMask;
+
+        /// <summary>
+        /// Precalculated constants and preallocated recursion arrays for a given FFT size.
+        /// </summary>
+        static FFTCache() {
+            float[] maskSource = new float[Vector<float>.Count + 1];
+            for (int i = 0; i < maskSource.Length; i++) {
+                maskSource[i] = i & 1;
+            }
+            evenMask = new Vector<float>(maskSource, 1);
+            oddMask = new Vector<float>(maskSource);
+        }
 
         /// <summary>
         /// C++ FFT cache class memory address to be passed to <see cref="CavernAmp"/>.
@@ -65,7 +76,7 @@ namespace Cavern.Utilities {
         static readonly object staticLock = new object();
 
         /// <summary>
-        /// FFT cache constructor.
+        /// Precalculated constants and preallocated recursion arrays for a given FFT size.
         /// </summary>
         public FFTCache(int size) {
             size.ThrowIfNonPositive(nameof(size));
@@ -99,35 +110,8 @@ namespace Cavern.Utilities {
                 }
             }
 
-            if (!CavernAmp.IsMono()) {
-                EnsureMasks();
-            }
-
             lock (staticLock) {
                 CreateCacheArrays(size);
-            }
-        }
-
-        /// <summary>
-        /// Recreate the even and odd vector masks if they don't yet exist.
-        /// </summary>
-        internal static void EnsureMasks() {
-            if (evenMask[1] != 0) {
-                return;
-            }
-
-            lock (staticLock) {
-                if (evenMask[1] != 0) {
-                    return;
-                }
-
-                float[] maskSource = new float[Vector<float>.Count + 1];
-                for (int i = 0; i < maskSource.Length; i++) {
-                    int odd = i & 1;
-                    maskSource[i] = odd;
-                }
-                evenMask = new Vector<float>(maskSource, 1);
-                oddMask = new Vector<float>(maskSource);
             }
         }
 
@@ -149,7 +133,7 @@ namespace Cavern.Utilities {
             for (int depth = 0, maxDepth = QMath.Log2(size); depth < maxDepth; depth++) {
                 if (Even[depth] == null) {
                     Even[depth] = new Complex[1 << depth];
-                    Odd[depth] = new Complex[1 << depth];
+                    Odd[depth] = new Complex[(1 << depth) + 2];
                 }
             }
         }

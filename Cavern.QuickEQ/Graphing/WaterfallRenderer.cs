@@ -264,7 +264,7 @@ namespace Cavern.QuickEQ.Graphing {
             }
 
             int slotCount = Math.Max(timeSlotCount, 1);
-            int windowLen = Math.Max(windowLength, 1);
+            int windowLen = Math.Clamp(windowLength, 1, impulse.Length);
             int leftLength = Math.Clamp(leftWindowLength, 1, windowLen);
             int jumpLen = Math.Max(jump, 1);
             int rate = sampleRate;
@@ -340,7 +340,7 @@ namespace Cavern.QuickEQ.Graphing {
         /// </summary>
         /// <param name="slotStart">Sample index in the stored impulse where the slot begins.</param>
         float[] BuildWindowed(int slotStart) {
-            int length = Math.Max(windowLength, 1);
+            int length = Math.Clamp(windowLength, 1, impulse.Length);
             int leftLength = Math.Clamp(leftWindowLength, 1, length);
             float[] windowed = new float[length];
             for (int sample = 0, c = length; sample < c; sample++) {

@@ -40,11 +40,15 @@ namespace Cavern.Utilities {
         static unsafe void ProcessFFT(Complex[] samples, FFTCache cache, int depth) {
             Complex[] even = cache.Even[depth],
                 odd = cache.Odd[depth];
-            fixed (Complex* pSamples = samples)
+            int length = 1 << (depth + 1),
+                sampleOffset = samples.Length == length + 2 ? 1 : 0;
+            fixed (Complex* pSamplesBase = samples)
             fixed (Complex* pEven = even)
-            fixed (Complex* pOdd = odd) {
-                Complex* result = pSamples,
-                    end = result + samples.Length,
+            fixed (Complex* pOddBase = odd) {
+                Complex* pSamples = pSamplesBase + sampleOffset,
+                    pOdd = pOddBase + 1,
+                    result = pSamples,
+                    end = result + length,
                     evenRef = pEven,
                     oddRef = pOdd;
                 while (result != end) {
@@ -62,18 +66,18 @@ namespace Cavern.Utilities {
                 }
             }
 
-            fixed (Complex* pSamples = samples)
+            fixed (Complex* pSamplesBase = samples)
             fixed (Complex* pEven = even)
-            fixed (Complex* pOdd = odd)
+            fixed (Complex* pOddBase = odd)
             fixed (float* pCosCache = FFTCache.cos[depth])
             fixed (float* pSinCache = FFTCache.sin[depth]) {
                 int step = Vector<float>.Count >> 1;
-                Vector2* result = (Vector2*)pSamples,
-                    mirror = result + (samples.Length >> 1),
+                Vector2* result = (Vector2*)(pSamplesBase + sampleOffset),
+                    mirror = result + (length >> 1),
                     end = mirror,
                     endSimd = end - step,
                     evenRef = (Vector2*)pEven,
-                    oddRef = (Vector2*)pOdd;
+                    oddRef = (Vector2*)(pOddBase + 1);
                 float* cosCache = pCosCache,
                     sinCache = pSinCache;
 
@@ -131,11 +135,15 @@ namespace Cavern.Utilities {
         static unsafe void ProcessFFT_Mono(Complex[] samples, FFTCache cache, int depth) {
             Complex[] even = cache.Even[depth],
                 odd = cache.Odd[depth];
-            fixed (Complex* pSamples = samples)
+            int length = 1 << (depth + 1),
+                sampleOffset = samples.Length == length + 2 ? 1 : 0;
+            fixed (Complex* pSamplesBase = samples)
             fixed (Complex* pEven = even)
-            fixed (Complex* pOdd = odd) {
-                Complex* result = pSamples,
-                    end = result + samples.Length,
+            fixed (Complex* pOddBase = odd) {
+                Complex* pSamples = pSamplesBase + sampleOffset,
+                    pOdd = pOddBase + 1,
+                    result = pSamples,
+                    end = result + length,
                     evenRef = pEven,
                     oddRef = pOdd;
                 while (result != end) {
@@ -153,16 +161,16 @@ namespace Cavern.Utilities {
                 }
             }
 
-            fixed (Complex* pSamples = samples)
+            fixed (Complex* pSamplesBase = samples)
             fixed (Complex* pEven = even)
-            fixed (Complex* pOdd = odd)
+            fixed (Complex* pOddBase = odd)
             fixed (float* pCosCache = FFTCache.cos[depth])
             fixed (float* pSinCache = FFTCache.sin[depth]) {
-                Complex* result = pSamples,
-                    mirror = result + (samples.Length >> 1),
+                Complex* result = pSamplesBase + sampleOffset,
+                    mirror = result + (length >> 1),
                     end = mirror,
                     evenRef = pEven,
-                    oddRef = pOdd;
+                    oddRef = pOddBase + 1;
                 float* cosCache = pCosCache,
                     sinCache = pSinCache;
 
@@ -296,14 +304,14 @@ namespace Cavern.Utilities {
             Complex[] even = cache.Even[depth], odd = cache.Odd[depth];
             for (int sample = 0, pair = 0; pair < samples.Length; sample++, pair += 2) {
                 even[sample] = new Complex(samples[pair]);
-                odd[sample] = new Complex(samples[pair + 1]);
+                odd[sample + 1] = new Complex(samples[pair + 1]);
             }
 
             if (even.Length == 8) {
                 fixed (Complex* pEven = even)
-                fixed (Complex* pOdd = odd) {
+                fixed (Complex* pOddBase = odd) {
                     ProcessFFT8(pEven);
-                    ProcessFFT8(pOdd);
+                    ProcessFFT8(pOddBase + 1);
                 }
             } else if (CavernAmp.IsMono()) {
                 ProcessFFT_Mono(even, cache, depth - 1);
@@ -317,11 +325,12 @@ namespace Cavern.Utilities {
                 sinCache = FFTCache.sin[depth];
             int halfLength = samples.Length >> 1;
             for (int i = 0; i < halfLength; i++) {
+                Complex oddValue = odd[i + 1];
                 float
                     cosRef = cosCache[i << 1],
                     sinRef = sinCache[i << 1],
-                    oddReal = odd[i].Real * cosRef - odd[i].Imaginary * sinRef,
-                    oddImag = odd[i].Real * sinRef + odd[i].Imaginary * cosRef,
+                    oddReal = oddValue.Real * cosRef - oddValue.Imaginary * sinRef,
+                    oddImag = oddValue.Real * sinRef + oddValue.Imaginary * cosRef,
                     real = even[i].Real + oddReal,
                     imaginary = even[i].Imaginary + oddImag;
                 samples[i] = MathF.Sqrt(real * real + imaginary * imaginary);

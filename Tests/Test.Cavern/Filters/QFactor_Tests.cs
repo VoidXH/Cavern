@@ -28,7 +28,8 @@ public class QFactor_Tests {
         const double inQ = 10,
             inSlope = 4.9293152597075665,
             gain = 6;
-        Assert.AreEqual(inSlope, QFactor.ToSlope(inQ, gain), Constants.delta);
-        Assert.AreEqual(inQ, QFactor.FromSlope(inSlope, gain), Constants.delta);
+        double slope = QFactor.ToSlope(inQ, gain);
+        Assert.AreEqual(inSlope, slope, Constants.delta);
+        Assert.AreEqual(inQ, QFactor.FromSlope(slope, gain), Constants.delta);
     }
 }

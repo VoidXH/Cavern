@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 
 using Cavern.QuickEQ.Equalization;
 using Cavern.QuickEQ.Graphing;
@@ -25,6 +26,35 @@ public partial class GraphRendererControl : UserControl {
         }
     }
     GraphOverlay overlay = new LogScaleGrid(2, 1, 0xFF000000, 9);
+
+    /// <summary>
+    /// Text color of all labels.
+    /// </summary>
+    public Color ForegroundColor {
+        get => foregroundColor;
+        set {
+            foregroundColor = value;
+            gainAxis.ForegroundColor = value;
+            frequencyAxis.ForegroundColor = value;
+        }
+    }
+    Color foregroundColor = Colors.Black;
+
+    /// <summary>
+    /// Number of gain labels shown on the left side of the graph. If 0, no labels are displayed.
+    /// </summary>
+    public int GainLabels {
+        get => gainAxis.LabelCount;
+        set => gainAxis.LabelCount = value;
+    }
+
+    /// <summary>
+    /// Number of frequency labels shown on the bottom side of the graph. If 0, no labels are displayed.
+    /// </summary>
+    public int FrequencyLabels {
+        get => frequencyAxis.LabelCount;
+        set => frequencyAxis.LabelCount = value;
+    }
 
     /// <summary>
     /// Difference between the top and bottom of the graph in decibels.
@@ -161,6 +191,11 @@ public partial class GraphRendererControl : UserControl {
         Renderer.DynamicRange = DynamicRange;
         Renderer.Peak = Peak;
         Renderer.Overlay = Overlay; // Keep it last, or renders on every setting assignment
+
+        gainAxis.Renderer = Renderer;
+        frequencyAxis.Renderer = Renderer;
+        frequencyAxis.LeftOffset = gainAxis.ReserveWidth;
+
         if (redraw) {
             Invalidate();
         }
@@ -171,7 +206,16 @@ public partial class GraphRendererControl : UserControl {
     /// </summary>
     protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo) {
         base.OnRenderSizeChanged(sizeInfo);
-        Renderer = CreateRenderer((int)(sizeInfo.NewSize.Width + .5), (int)(sizeInfo.NewSize.Height + .5));
+
+        double gainWidth = gainAxis.ReserveWidth;
+        double freqHeight = frequencyAxis.ReserveHeight;
+        double imageWidth = sizeInfo.NewSize.Width - gainWidth;
+        double imageHeight = sizeInfo.NewSize.Height - freqHeight;
+
+        Renderer = CreateRenderer((int)(imageWidth + .5), (int)(imageHeight + .5));
+        gainAxis.Height = imageHeight;
+        frequencyAxis.LeftOffset = gainWidth;
+
         InvalidateSettings(false);
         for (int i = 0, c = curves.Count; i < c; i++) {
             (RenderedCurve curve, string name) = curves[i];
