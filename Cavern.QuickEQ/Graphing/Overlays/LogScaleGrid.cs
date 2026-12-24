@@ -1,5 +1,6 @@
 using System;
 
+using Cavern.QuickEQ.Graphing.Overlays.Utilities;
 using Cavern.Utilities;
 
 namespace Cavern.QuickEQ.Graphing.Overlays {
@@ -37,7 +38,7 @@ namespace Cavern.QuickEQ.Graphing.Overlays {
                 if (pos >= target.Height) {
                     break;
                 }
-                DrawRow(target, pos, gridWidth, color);
+                OverlayDrawing.DrawRow(target, pos, gridWidth, color);
             }
 
             if (target.StartFrequency <= 0) {
@@ -50,7 +51,7 @@ namespace Cavern.QuickEQ.Graphing.Overlays {
                 for (int value = 1; value < 10; value++) {
                     float freq = value * MathF.Pow(10, digit);
                     if (freq > target.StartFrequency && freq < target.EndFrequency) {
-                        DrawColumn(target, (int)(target.Width * QMath.LerpInverse(logStart, logEnd, MathF.Log10(freq))), gridWidth, color);
+                        OverlayDrawing.DrawColumn(target, (int)(target.Width * QMath.LerpInverse(logStart, logEnd, MathF.Log10(freq))), gridWidth, color);
                     }
                 }
             }

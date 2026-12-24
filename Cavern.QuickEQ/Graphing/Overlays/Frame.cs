@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Runtime.CompilerServices;
 
+using Cavern.QuickEQ.Graphing.Overlays.Utilities;
+
 namespace Cavern.QuickEQ.Graphing.Overlays {
     /// <summary>
     /// Draws a frame of a given <see cref="Width"/> over the graph.
@@ -30,41 +32,10 @@ namespace Cavern.QuickEQ.Graphing.Overlays {
         public override void DrawOn(DrawableMeasurement target) {
             int safeWidth = Math.Min(Width, target.Width);
             int safeHeight = Math.Min(Width, target.Height);
-            DrawRow(target, 0, safeHeight, color);
-            DrawRow(target, target.Height - safeWidth, safeHeight, color);
-            DrawColumn(target, 0, safeWidth, color);
-            DrawColumn(target, target.Width - safeWidth, safeWidth, color);
-        }
-
-        /// <summary>
-        /// Draw a single row at a height <paramref name="offset"/> of a developing image.
-        /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        protected void DrawRow(DrawableMeasurement target, int offset, int width, uint color) {
-            uint[] pixels = target.Pixels;
-            while (width > 0) {
-                for (int y = offset * target.Width, end = y + target.Width; y < end; y++) {
-                    pixels[y] = color;
-                }
-                offset++;
-                width--;
-            }
-        }
-
-        /// <summary>
-        /// Draw a single column at a width <paramref name="offset"/> of a developing image.
-        /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        protected void DrawColumn(DrawableMeasurement target, int offset, int width, uint color) {
-            uint[] pixels = target.Pixels;
-            while (width > 0) {
-                for (int y = 0, pos = offset, step = target.Width; y < target.Height; y++) {
-                    pixels[pos] = color;
-                    pos += step;
-                }
-                offset++;
-                width--;
-            }
+            OverlayDrawing.DrawRow(target, 0, safeHeight, color);
+            OverlayDrawing.DrawRow(target, target.Height - safeWidth, safeHeight, color);
+            OverlayDrawing.DrawColumn(target, 0, safeWidth, color);
+            OverlayDrawing.DrawColumn(target, target.Width - safeWidth, safeWidth, color);
         }
 
         /// <summary>

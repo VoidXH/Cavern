@@ -1,4 +1,5 @@
-﻿using Cavern.Utilities;
+﻿using Cavern.QuickEQ.Graphing.Overlays.Utilities;
+using Cavern.Utilities;
 
 namespace Cavern.QuickEQ.Graphing.Overlays {
     /// <summary>
@@ -38,12 +39,12 @@ namespace Cavern.QuickEQ.Graphing.Overlays {
         public override void DrawBehind(DrawableMeasurement target) {
             float gap = (float)target.Width / (XSteps + 1);
             for (int x = 1; x <= XSteps; x++) {
-                DrawColumn(target, QMath.RoundToInt(x * gap), gridWidth, color);
+                OverlayDrawing.DrawColumn(target, QMath.RoundToInt(x * gap), gridWidth, color);
             }
 
             gap = (float)target.Height / (YSteps + 1);
             for (int y = 1; y <= YSteps; y++) {
-                DrawRow(target, QMath.RoundToInt(y * gap), gridWidth, color);
+                OverlayDrawing.DrawRow(target, QMath.RoundToInt(y * gap), gridWidth, color);
             }
         }
     }
