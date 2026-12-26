@@ -17,6 +17,12 @@ namespace Cavern.QuickEQ.Sweeping {
         public int Channel;
 
         /// <summary>
+        /// Position in the playback sequence.
+        /// </summary>
+        [Tooltip("Position in the playback sequence.")]
+        public int TimeSlot;
+
+        /// <summary>
         /// Don't wait until it's this <see cref="Channel"/>'s turn, play the sweep instantly.
         /// </summary>
         [Tooltip("Don't wait until it's this channel's turn, play the sweep instantly.")]
@@ -38,7 +44,7 @@ namespace Cavern.QuickEQ.Sweeping {
         [SuppressMessage("CodeQuality", "IDE0051:Remove unused private members", Justification = "Used by Unity lifecycle")]
         void Start() {
             AudioListener3D.CavernListener.DetachSource(cavernSource); // preattached in OnCreate
-            cavernSource = new TimedTestTone(Channel, Sweeper.GetSweepForChannel(Channel), WarmUpMode, Instant);
+            cavernSource = new TimedTestTone(Channel, Sweeper.GetSweepForChannel(Channel), WarmUpMode, Instant, TimeSlot);
             AudioListener3D.CavernListener.AttachSource(cavernSource);
         }
     }

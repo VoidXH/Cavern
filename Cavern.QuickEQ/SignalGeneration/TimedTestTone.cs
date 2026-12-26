@@ -36,10 +36,16 @@ namespace Cavern.QuickEQ.SignalGeneration {
         /// <summary>
         /// Create the source from any waveform, and add an additional channel of delay for warming up the input.
         /// </summary>
-        public TimedTestTone(int channel, float[] testTone, bool warmUpMode, bool instant) {
+        public TimedTestTone(int channel, float[] testTone, bool warmUpMode, bool instant) : this(channel, testTone, warmUpMode, instant, channel) { }
+
+        /// <summary>
+        /// Create the source from any waveform, and add an additional channel of delay for warming up the input.
+        /// The order of playback is changeable by the <paramref name="timeSlot"/> parameter.
+        /// </summary>
+        public TimedTestTone(int channel, float[] testTone, bool warmUpMode, bool instant, int timeSlot) {
             this.channel = channel;
             this.testTone = testTone;
-            int channelInTime = instant ? 0 : channel;
+            int channelInTime = instant ? 0 : timeSlot;
             delayChannel = warmUpMode ? channelInTime + 1 : channelInTime;
         }
 

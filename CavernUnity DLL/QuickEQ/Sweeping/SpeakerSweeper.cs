@@ -4,7 +4,6 @@ using System.Threading.Tasks;
 using UnityEngine;
 
 using Cavern.QuickEQ.Equalization;
-using Cavern.QuickEQ.SignalGeneration;
 using Cavern.Utilities;
 using Cavern.Utilities.Threading;
 using Cavern.Waveforms;
@@ -107,7 +106,7 @@ namespace Cavern.QuickEQ.Sweeping {
         /// <summary>
         /// Measurement signal samples.
         /// </summary>
-        public float[] SweepReference { get; protected set; }
+        public float[] SweepReference => sweepSignal.Reference;
 
         /// <summary>
         /// Channel under measurement. If <see cref="ResultAvailable"/> is false, but this equals the channel count,
@@ -179,9 +178,23 @@ namespace Cavern.QuickEQ.Sweeping {
         string inputDevice;
 
         /// <summary>
+        /// The output channels to measure, in the order they are played back. Defaults to all channels in their natural order.
+        /// Override to measure a subset of channels.
+        /// </summary>
+        protected virtual int[] MeasuredChannels {
+            get {
+                if (measuredChannels == null || measuredChannels.Length != Listener.Channels.Length) {
+                    measuredChannels = ArrayGenerator.Range(Listener.Channels.Length);
+                }
+                return measuredChannels;
+            }
+        }
+        int[] measuredChannels;
+
+        /// <summary>
         /// Number of sweeps performed.
         /// </summary>
-        int SweepRuns => Instant ? 1 : Listener.Channels.Length;
+        int SweepRuns => Instant ? 1 : MeasuredChannels.Length;
 
         /// <summary>
         /// Microphone input.
@@ -204,20 +217,9 @@ namespace Cavern.QuickEQ.Sweeping {
         bool oldVirtualizer;
 
         /// <summary>
-        /// Measurement signal's Fourier transform for response calculation optimizations.
+        /// The measurement sweep signal and its Fourier transforms.
         /// </summary>
-        Complex[] sweepFFT;
-
-        /// <summary>
-        /// Measurement signal's Fourier transform for response calculation optimizations
-        /// and removed high frequencies for LFE noise suppression.
-        /// </summary>
-        Complex[] sweepFFTlow;
-
-        /// <summary>
-        /// FFT constant cache for the sweep FFT size.
-        /// </summary>
-        FFTCache sweepFFTCache;
+        SweepSignal sweepSignal;
 
         /// <summary>
         /// Sweep playback objects. One is created for each channel, and depending on <see cref="Instant"/>, they are either played one by one or all at once.
@@ -234,20 +236,8 @@ namespace Cavern.QuickEQ.Sweeping {
         /// </summary>
         /// <remarks>To create the raw <see cref="SweepReference"/>, call the base function.</remarks>
         public virtual void RegenerateSweep() {
-            if (bypass == null) {
-                SweepReference = SweepGenerator.Frame(SweepGenerator.Exponential(StartFreq, EndFreq, SweepLength, SampleRate));
-            } else {
-                SweepReference = bypass.FastClone();
-            }
-            float gainMult = Mathf.Pow(10, SweepGain / 20);
-            WaveformUtils.Gain(SweepReference, gainMult);
-            sweepFFTCache?.Dispose();
-            sweepFFT = SweepReference.FFT(sweepFFTCache = new FFTCache(SweepReference.Length));
-            sweepFFTlow = sweepFFT.FastClone();
-            if (DenoiseIRs) {
-                Measurements.OffbandGain(sweepFFT, StartFreq, EndFreq, SampleRate, 100);
-                Measurements.OffbandGain(sweepFFTlow, StartFreq, EndFreqLFE, sampleRate, 100);
-            }
+            sweepSignal?.Dispose();
+            sweepSignal = new SweepSignal(bypass, StartFreq, EndFreq, EndFreqLFE, SweepGain, SweepLength, SampleRate, DenoiseIRs);
         }
 
         /// <summary>
@@ -297,8 +287,8 @@ namespace Cavern.QuickEQ.Sweeping {
         public void OverwriteChannel(int channel, float[] response) {
             ExcitementResponses[channel] = response;
             int lfeGetterChannels = ExcitementResponses.Length == SweepRuns ? -1 : ExcitementResponses.Length;
-            Complex[] fft = Cavern.Channel.IsLFE(channel, lfeGetterChannels) ? sweepFFTlow : sweepFFT;
-            SweeperBackgroundCalculator calculator = new SweeperBackgroundCalculator(fft, sweepFFTCache, response, sampleRate, FilterMains);
+            Complex[] fft = Cavern.Channel.IsLFE(channel, lfeGetterChannels) ? sweepSignal.FFTlow : sweepSignal.FFT;
+            SweeperBackgroundCalculator calculator = new SweeperBackgroundCalculator(fft, sweepSignal.Cache, response, sampleRate, FilterMains);
             FreqResponses[channel] = calculator.FrequencyResponse;
             ImpResponses[channel] = calculator.ImpulseResponse;
         }
@@ -316,7 +306,7 @@ namespace Cavern.QuickEQ.Sweeping {
         /// <summary>
         /// Free the resources used by this object.
         /// </summary>
-        public void Dispose() => sweepFFTCache?.Dispose();
+        public void Dispose() => sweepSignal?.Dispose();
 
         [SuppressMessage("CodeQuality", "IDE0052:Remove unread private members", Justification = "Used by Unity lifecycle")]
         void OnEnable() {
@@ -340,10 +330,12 @@ namespace Cavern.QuickEQ.Sweeping {
         void Update() {
             if (!measurementStarted) {
                 measurementStarted = true;
-                sweepers = new SweepChannel[Listener.Channels.Length];
+                int[] measured = MeasuredChannels;
+                sweepers = new SweepChannel[measured.Length];
                 for (int i = 0; i < sweepers.Length; i++) {
                     sweepers[i] = gameObject.AddComponent<SweepChannel>();
-                    sweepers[i].Channel = i;
+                    sweepers[i].Channel = measured[i];
+                    sweepers[i].TimeSlot = i;
                     sweepers[i].Instant = Instant;
                     sweepers[i].Sweeper = this;
                     sweepers[i].WarmUpMode = WarmUpMode;
@@ -365,8 +357,8 @@ namespace Cavern.QuickEQ.Sweeping {
                     sweepResponse.GetData(result, offset * SweepReference.Length);
                 }
                 ExcitementResponses[Channel] = result;
-                Complex[] fft = Cavern.Channel.IsLFE(Channel) ? sweepFFTlow : sweepFFT;
-                workers[Channel] = new Task<SweeperBackgroundCalculator>(() => new SweeperBackgroundCalculator(fft, sweepFFTCache, result, sampleRate, FilterMains));
+                Complex[] fft = Cavern.Channel.IsLFE(MeasuredChannels[Channel]) ? sweepSignal.FFTlow : sweepSignal.FFT;
+                workers[Channel] = new Task<SweeperBackgroundCalculator>(() => new SweeperBackgroundCalculator(fft, sweepSignal.Cache, result, sampleRate, FilterMains));
                 workers[Channel].Start();
                 if (++Channel == SweepRuns) {
                     for (int channel = 0; channel < SweepRuns; channel++) {
