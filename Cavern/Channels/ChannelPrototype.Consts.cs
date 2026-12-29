@@ -150,6 +150,11 @@ namespace Cavern.Channels {
         public static readonly ReferenceChannel[] ref516 = { ReferenceChannel.FrontLeft, ReferenceChannel.FrontRight, ReferenceChannel.FrontCenter, ReferenceChannel.ScreenLFE, ReferenceChannel.SideLeft, ReferenceChannel.SideRight, ReferenceChannel.TopFrontLeft, ReferenceChannel.TopFrontRight, ReferenceChannel.TopSideLeft, ReferenceChannel.TopSideRight, ReferenceChannel.TopRearLeft, ReferenceChannel.TopRearRight };
 
         /// <summary>
+        /// Standard 6.1.0 setup (L, R, C, LFE, RC, SL, SR).
+        /// </summary>
+        public static readonly ReferenceChannel[] ref610 = { ReferenceChannel.FrontLeft, ReferenceChannel.FrontRight, ReferenceChannel.FrontCenter, ReferenceChannel.ScreenLFE, ReferenceChannel.RearCenter, ReferenceChannel.SideLeft, ReferenceChannel.SideRight };
+
+        /// <summary>
         /// Standard 5.1.6 setup (L, R, C, LFE, SL, SR, TFL, TFC, TFR, TRL, TRC, TRR).
         /// </summary>
         public static readonly ReferenceChannel[] wav516 = { ReferenceChannel.FrontLeft, ReferenceChannel.FrontRight, ReferenceChannel.FrontCenter, ReferenceChannel.ScreenLFE, ReferenceChannel.SideLeft, ReferenceChannel.SideRight, ReferenceChannel.TopFrontLeft, ReferenceChannel.TopFrontCenter, ReferenceChannel.TopFrontRight, ReferenceChannel.TopRearLeft, ReferenceChannel.TopRearCenter, ReferenceChannel.TopRearRight };

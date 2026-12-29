@@ -1,6 +1,6 @@
 ﻿using Cavern.Channels;
 
-namespace Cavernize.Logic.Models.RenderTargets; 
+namespace Cavernize.Logic.Models.RenderTargets;
 partial class RenderTarget {
     /// <summary>
     /// 5.1.2 side layout with WAVEFORMATEXTENSIBLE channel mask support.
@@ -42,6 +42,7 @@ partial class RenderTarget {
         new DownmixedRenderTarget("5.1.4 matrix", ChannelPrototype.ref514, (8, 0), (~8, 4), (9, 1), (~9, 5)),
         new RenderTarget("5.1.6 with top sides", ChannelPrototype.ref516),
         new RenderTarget("5.1.6 for WAVE", ChannelPrototype.wav516),
+        new RenderTarget("6.1", ChannelPrototype.ref610),
         new RenderTarget("7.1", ChannelPrototype.ref710),
         new RenderTarget("7.1.2 side", side712),
         new DownmixedRenderTarget("7.1.2 front", ChannelPrototype.ref714, (10, 4), (11, 5)),
