@@ -95,6 +95,7 @@ namespace Cavern.QuickEQ.Graphing.Overlays.Utilities {
                 for (int x = startX; x < endX; x++) {
                     int baseDx = (x - centerX) * 3;
                     int covered = 0;
+                    int outside = 0;
                     for (int sy = 0; sy < 3; sy++) {
                         int dy = baseDy + sy - 1;
                         int dySquared = dy * dy;
@@ -103,13 +104,18 @@ namespace Cavern.QuickEQ.Graphing.Overlays.Utilities {
                             int distanceSquared = dx * dx + dySquared;
                             if (distanceSquared >= innerSquared && distanceSquared <= outerSquared) {
                                 covered++;
+                            } else if (distanceSquared > outerSquared) {
+                                outside++;
                             }
                         }
                     }
+                    int index = rowStart + x;
                     if (covered == 0) {
+                        if (outside == 9) {
+                            pixels[index] = 0;
+                        }
                         continue;
                     }
-                    int index = rowStart + x;
                     if (covered == 9) {
                         pixels[index] = color;
                         continue;
