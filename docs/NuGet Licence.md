@@ -9,6 +9,8 @@ sell any part of the original or the modified version. You are also not allowed
 to show advertisements in the modified software. The software must be named with
 a link to the creator (https://en.sbence.hu) when used in public (e.g. for
 screenings) or commercially (e.g. as an API in another software), also, the
-original creator's permission is required for public use (e.g. screening). If
-you include these code or any part of the original version in any other project,
-these terms still apply.
+original creator's permission is required for public use (e.g. screening). You
+are not allowed to train any AI model on the Cavern codebase, put Cavern's code
+into a RAG database, or do anything that makes an AI model or agent better with
+Cavern's code. If you include these code or any part of the original version in
+any other project, these terms still apply.
