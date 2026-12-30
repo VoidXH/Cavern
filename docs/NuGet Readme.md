@@ -23,7 +23,7 @@ self-calibration libraries built on the Cavern engine are also available.
 	* Results in close to perfectly flat frequency response, <0.01 dB and <0.01 ms of uniformity
 	* Speaker character matching can be achieved without a calibration file
 	* Supported software/hardware for EQ/filter set export:
-	* PC, Mac, and Linux: Equalizer APO, CamillaDSP, AU N-Band EQ
+	* PC, Mac, and Linux: Equalizer APO, CamillaDSP, AU N-Band EQ, JRiver
 	* DSP: MiniDSP 2x4 Advanced, 2x4 HD, DDRC-88A, Flex HT(x), Tide16
 	* AVRs and processors: Acurus Muse, Datasat RS20i, Emotiva, Monolith HTP-1, Rotel, StormAudio, Tonewinner AT series, Trinnov, WiiM, Yamaha CX-A, RX, RX-A series
 	* Amplifiers: Behringer NX series

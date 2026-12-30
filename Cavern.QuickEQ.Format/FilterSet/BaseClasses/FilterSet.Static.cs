@@ -20,6 +20,7 @@ namespace Cavern.Format.FilterSet {
                 FilterSetTarget.EqualizerAPO_IIR => new EqualizerAPOIIRFilterSet(channels, sampleRate),
                 FilterSetTarget.CamillaDSP => new CamillaDSPFilterSet(channels, sampleRate),
                 FilterSetTarget.AUNBandEQ => new AUNBandEQ(channels, sampleRate),
+                FilterSetTarget.JRiver => new JRiverFilterSet(channels, sampleRate),
                 FilterSetTarget.MiniDSP2x4Advanced => new MiniDSP2x4FilterSet(channels),
                 FilterSetTarget.MiniDSP2x4AdvancedLite => new MiniDSP2x4FilterSetLite(channels),
                 FilterSetTarget.MiniDSP2x4HD => new MiniDSP2x4HDFilterSet(channels),
@@ -53,7 +54,7 @@ namespace Cavern.Format.FilterSet {
                 FilterSetTarget.YPAOLite => new YPAOLiteFilterSet(channels, sampleRate),
                 FilterSetTarget.Multiband10 => new Multiband10FilterSet(channels, sampleRate),
                 FilterSetTarget.Multiband31 => new Multiband31FilterSet(channels, sampleRate),
-                FilterSetTarget.Roon => new RoonFilterSet(channels),
+                FilterSetTarget.Roon => new RoonFilterSet(channels, sampleRate),
                 FilterSetTarget.Wavelet => new WaveletFilterSet(channels, sampleRate),
                 _ => throw new NotSupportedException()
             };
@@ -75,6 +76,7 @@ namespace Cavern.Format.FilterSet {
                 FilterSetTarget.EqualizerAPO_IIR => new EqualizerAPOIIRFilterSet(channels, sampleRate),
                 FilterSetTarget.CamillaDSP => new CamillaDSPFilterSet(channels, sampleRate),
                 FilterSetTarget.AUNBandEQ => new AUNBandEQ(channels, sampleRate),
+                FilterSetTarget.JRiver => new JRiverFilterSet(channels, sampleRate),
                 FilterSetTarget.MiniDSP2x4Advanced => new MiniDSP2x4FilterSet(channels),
                 FilterSetTarget.MiniDSP2x4AdvancedLite => new MiniDSP2x4FilterSetLite(channels),
                 FilterSetTarget.MiniDSP2x4HD => new MiniDSP2x4HDFilterSet(channels),
@@ -108,7 +110,7 @@ namespace Cavern.Format.FilterSet {
                 FilterSetTarget.YPAOLite => new YPAOLiteFilterSet(channels, sampleRate),
                 FilterSetTarget.Multiband10 => new Multiband10FilterSet(channels, sampleRate),
                 FilterSetTarget.Multiband31 => new Multiband31FilterSet(channels, sampleRate),
-                FilterSetTarget.Roon => new RoonFilterSet(channels),
+                FilterSetTarget.Roon => new RoonFilterSet(channels, sampleRate),
                 FilterSetTarget.Wavelet => new WaveletFilterSet(channels, sampleRate),
                 _ => throw new NotSupportedException()
             };

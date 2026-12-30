@@ -74,13 +74,18 @@ namespace Cavern.Format.FilterSet {
         public override MultichannelWaveform GetConvolutionFilter(int sampleRate, int convolutionLength) {
             float[][] result = new float[Channels.Length][];
             for (int i = 0; i < result.Length; i++) {
-                Equalizer curve = ((EqualizerChannelData)Channels[i]).curve;
+                EqualizerChannelData channel = (EqualizerChannelData)Channels[i];
+                Equalizer curve = channel.curve;
                 if (curve != null) {
-                    result[i] = curve.GetConvolution(sampleRate, convolutionLength);
+                    result[i] = curve.GetConvolution(sampleRate, convolutionLength, QMath.DbToGain((float)channel.gain));
                 } else {
                     result[i] = WaveformGenerator.DiracDelta(convolutionLength); // can be delayed
+                    for (int j = 0; j < result[i].Length; j++) {
+                        result[i][j] *= QMath.DbToGain((float)channel.gain);
+                    }
                 }
-                WaveformUtils.Delay(result[i], Channels[i].delaySamples);
+                int scaledDelay = (int)Math.Round(channel.delaySamples * (double)sampleRate / SampleRate);
+                WaveformUtils.Delay(result[i], scaledDelay);
             }
             return new MultichannelWaveform(result);
         }

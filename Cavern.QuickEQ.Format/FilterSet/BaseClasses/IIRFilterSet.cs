@@ -85,12 +85,15 @@ namespace Cavern.Format.FilterSet {
             float[][] result = new float[Channels.Length][];
             for (int i = 0; i < result.Length; i++) {
                 result[i] = new float[convolutionLength];
-                result[i][Channels[i].delaySamples] = 1;
-                BiquadFilter[] filters = ((IIRChannelData)Channels[i]).filters;
+                IIRChannelData channel = (IIRChannelData)Channels[i];
+                int exportDelay = (int)Math.Round(channel.delaySamples * (double)sampleRate / SampleRate);
+                result[i][0] = QMath.DbToGain((float)channel.gain);
+                BiquadFilter[] filters = channel.filters;
                 for (int j = 0; j < filters.Length; j++) {
                     BiquadFilter filter = (BiquadFilter)filters[j].Clone(sampleRate);
                     filter.Process(result[i]);
                 }
+                WaveformUtils.Delay(result[i], exportDelay);
             }
             return new MultichannelWaveform(result);
         }

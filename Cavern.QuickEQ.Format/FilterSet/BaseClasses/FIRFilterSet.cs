@@ -34,14 +34,29 @@ namespace Cavern.Format.FilterSet {
 
             for (int i = 0; i < Channels.Length; i++) {
                 FIRChannelData channelRef = (FIRChannelData)Channels[i];
+                float[] filter = GetExportFilter(channelRef);
                 string label = channelRef.name ?? EqualizerAPOUtils.GetChannelLabel(i, Channels.Length),
                     filterPath = Path.Combine(folder, $"{fileNameBase} {label}.wav");
                 if (channelRef.OverrideIRCutoff.HasValue) {
-                    new IRFrequencyLimiter(SampleRate, channelRef.OverrideIRCutoff.Value, true).Export(filterPath, channelRef.filter);
+                    new IRFrequencyLimiter(SampleRate, channelRef.OverrideIRCutoff.Value, true).Export(filterPath, filter);
                 } else {
-                    RIFFWaveWriter.Write(filterPath, channelRef.filter, 1, SampleRate, BitDepth.Float32);
+                    RIFFWaveWriter.Write(filterPath, filter, 1, SampleRate, BitDepth.Float32);
                 }
             }
+        }
+
+        /// <summary>
+        /// Get the impulse response for export.
+        /// </summary>
+        static float[] GetExportFilter(FIRChannelData channel) {
+            float[] filter = channel.filter;
+            if (filter is null || channel.delaySamples == 0) {
+                return filter;
+            }
+
+            float[] exportFilter = filter.FastClone();
+            WaveformUtils.Delay(exportFilter, channel.delaySamples);
+            return exportFilter;
         }
 
         /// <inheritdoc/>
@@ -54,7 +69,8 @@ namespace Cavern.Format.FilterSet {
                     source = Resample.Adaptive(source, (int)((long)source.Length * SampleRate / sampleRate), QualityModes.Perfect);
                 }
                 Array.Copy(source, result[i], Math.Min(source.Length, convolutionLength));
-                WaveformUtils.Delay(result[i], Channels[i].delaySamples);
+                int exportDelay = (int)Math.Round(Channels[i].delaySamples * (double)sampleRate / SampleRate);
+                WaveformUtils.Delay(result[i], exportDelay);
             }
             return new MultichannelWaveform(result);
         }

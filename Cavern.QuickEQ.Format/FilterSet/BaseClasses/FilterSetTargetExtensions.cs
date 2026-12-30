@@ -24,6 +24,7 @@ namespace Cavern.Format.FilterSet {
             FilterSetTarget.EqualizerAPO_IIR => "Equalizer APO - peaking EQ",
             FilterSetTarget.CamillaDSP => "CamillaDSP - convolution",
             FilterSetTarget.AUNBandEQ => "AU N-Band EQ",
+            FilterSetTarget.JRiver => "JRiver",
             FilterSetTarget.MiniDSP2x4Advanced => "MiniDSP 2x4 Adv.",
             FilterSetTarget.MiniDSP2x4AdvancedLite => "MiniDSP 2x4 Adv. Lite",
             FilterSetTarget.MiniDSP2x4HD => "MiniDSP 2x4 HD",

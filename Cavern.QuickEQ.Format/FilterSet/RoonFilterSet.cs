@@ -1,8 +1,10 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.IO;
 
 using Cavern.Channels;
 using Cavern.QuickEQ.Equalization;
+using Cavern.Utilities;
 
 namespace Cavern.Format.FilterSet {
     /// <summary>
@@ -12,12 +14,12 @@ namespace Cavern.Format.FilterSet {
         /// <summary>
         /// Generates FIR filters in multiple sample rates for Roon devices.
         /// </summary>
-        public RoonFilterSet(int channels) : base(channels, Listener.DefaultSampleRate) { }
+        public RoonFilterSet(int channels, int sampleRate) : base(channels, sampleRate) { }
 
         /// <summary>
         /// Generates FIR filters in multiple sample rates for Roon devices.
         /// </summary>
-        public RoonFilterSet(ReferenceChannel[] channels) : base(channels, Listener.DefaultSampleRate) { }
+        public RoonFilterSet(ReferenceChannel[] channels, int sampleRate) : base(channels, sampleRate) { }
 
         /// <inheritdoc/>
         public override void Export(string path) {
@@ -28,7 +30,10 @@ namespace Cavern.Format.FilterSet {
                 for (int j = 0; j < exports.Length; j++) {
                     int sampleRate = exports[j].sampleRate;
                     string fileName = Path.Combine(folder, $"{fileNameBase} Filter {GetChannelName(i)} Speaker {sampleRate}.wav");
-                    RIFFWaveWriter.Write(fileName, channel.curve.GetConvolution(sampleRate, exports[j].length), 1, sampleRate, BitDepth.Float32);
+                    float[] filter = channel.curve.GetConvolution(sampleRate, exports[j].length, QMath.DbToGain((float)channel.gain));
+                    int scaledDelay = (int)Math.Round(channel.delaySamples * (double)sampleRate / SampleRate);
+                    WaveformUtils.Delay(filter, scaledDelay);
+                    RIFFWaveWriter.Write(fileName, filter, 1, sampleRate, BitDepth.Float32);
                 }
             }
         }

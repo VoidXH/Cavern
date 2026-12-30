@@ -43,7 +43,7 @@ with a leading performance among C# implementations.
 * Supported containers: .ac3, .eac3, .ec3, .laf, .m4a, .m4v, .mka, .mkv, .mov, .mp4, .qt, .wav, .weba, .webm
 
 ### Supported software/hardware for EQ export
-* PC, Mac, and Linux: Equalizer APO, CamillaDSP, AU N-Band EQ
+* PC, Mac, and Linux: Equalizer APO, CamillaDSP, AU N-Band EQ, JRiver
 * DSP: MiniDSP 2x4 Advanced, 2x4 HD, DDRC-88A, Flex HT(x), Tide16
 * AVRs and processors: Acurus Muse, Datasat RS20i, Emotiva, Monolith HTP-1, Rotel, StormAudio, Tonewinner AT series, Trinnov, WiiM, Yamaha CX-A, RX, RX-A series
 * Amplifiers: Behringer NX series

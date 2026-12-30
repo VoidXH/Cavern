@@ -47,6 +47,10 @@ namespace Cavern.Format.FilterSet {
         /// AU N-Band EQ for Mac.
         /// </summary>
         AUNBandEQ,
+        /// <summary>
+        /// JRiver Media Center convolution filters.
+        /// </summary>
+        JRiver,
 
         // -------------------------------------------------------------------------
         // External DSP hardware ---------------------------------------------------
