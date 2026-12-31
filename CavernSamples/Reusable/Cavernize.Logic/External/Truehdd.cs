@@ -4,7 +4,6 @@ using System.IO.Compression;
 using Cavern.Format;
 using Cavern.Format.Common;
 using Cavern.Format.Exceptions;
-using Cavern.Format.Operations;
 using Cavern.Format.Renderers;
 using Cavern.Utilities;
 
@@ -17,7 +16,7 @@ using VoidX.WPF;
 namespace Cavernize.Logic.External;
 
 /// <summary>
-/// Perform MLP conversions with truehdd by first extracting the MLP track, then using truehdd to create a DAMF, then loading that DAMF to Cavern for render.
+/// Render MLP tracks with truehdd by piping the track to it, then loading its decoded output to Cavern.
 /// </summary>
 public class Truehdd : ExternalConverter {
     /// <summary>
@@ -26,7 +25,7 @@ public class Truehdd : ExternalConverter {
     CavernizeTrack track;
 
     /// <summary>
-    /// Path to the extracted MLP track.
+    /// Base path for truehdd's decoded output.
     /// </summary>
     string tempTrack;
 
@@ -50,6 +49,28 @@ public class Truehdd : ExternalConverter {
     /// </summary>
     readonly ExternalConverterStrings language = new();
 
+    /// <summary>
+    /// Send a TrueHD track to truehdd's standard input without creating an intermediate input file.
+    /// </summary>
+    /// <param name="source">Track containing the encoded TrueHD data</param>
+    /// <param name="output">truehdd's standard input stream</param>
+    static void PipeInput(CavernizeTrack source, Stream output) {
+        try {
+            if (source.Track != null) {
+                source.Track.Source.Seek(0);
+                while (source.Track.IsNextBlockAvailable()) {
+                    output.Write(source.Track.ReadNextBlock());
+                }
+            } else {
+                using FileStream input = File.OpenRead(source.Path);
+                input.CopyTo(output);
+            }
+            output.Flush();
+        } finally {
+            output.Dispose();
+        }
+    }
+
     /// <inheritdoc/>
     public override void PrepareOnUI() {
         versionFile = Path.Combine(cavernizeData, "truehdd.version");
@@ -70,7 +91,7 @@ public class Truehdd : ExternalConverter {
     }
 
     /// <summary>
-    /// Convert the <paramref name="source"/> track with truehdd to DAMF and load it for rendering.
+    /// Decode the <paramref name="source"/> track with truehdd and load its output for rendering.
     /// </summary>
     public override CavernizeTrack Convert(CavernizeTrack source) {
         Download(); // Convert can only be called after the licence was accepted
@@ -79,35 +100,35 @@ public class Truehdd : ExternalConverter {
             throw new CodecNotFoundException(Codec.TrueHD);
         }
 
-        bool needTempTrack = source.Container != Container.NotContainer;
-        string folder = Path.GetDirectoryName(source.Path);
+        string folder = Path.GetDirectoryName(source.Path) ?? Path.GetTempPath();
         tempTrack = Path.Combine(folder, tempFile);
-        if (needTempTrack) {
-            UpdateStatusMessage(language["PrgRB"]);
-            source.Track.Source.Seek(0);
-            using ExtractTrackFromContainer extractor = new(source.Track, File.OpenWrite(tempTrack));
-            while (extractor.Process()) {
-                // Extraction in progress
-            }
-        }
 
         UpdateStatusMessage(string.Format(language["PrgCo"], "truehdd"));
-        string toDecode = needTempTrack ? tempTrack : source.Path;
         ProcessStartInfo truehdd = new() {
             FileName = Path.Combine(unpackDir, "truehdd.exe"),
             WorkingDirectory = unpackDir,
-            Arguments = $"decode --progress \"{toDecode}\" --output-path \"{tempTrack}\""
+            RedirectStandardInput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false
         };
+        truehdd.ArgumentList.Add("decode");
+        truehdd.ArgumentList.Add("--progress");
+        truehdd.ArgumentList.Add("-");
+        truehdd.ArgumentList.Add("--output-path");
+        truehdd.ArgumentList.Add(tempTrack);
         if (MeridianLosslessPackingRenderer.ForcedPresentation.HasValue) {
-            truehdd.Arguments += $" --presentation {MeridianLosslessPackingRenderer.ForcedPresentation.Value}";
+            truehdd.ArgumentList.Add("--presentation");
+            truehdd.ArgumentList.Add(MeridianLosslessPackingRenderer.ForcedPresentation.Value.ToString());
         }
 
         using (Process runner = Process.Start(truehdd)) {
+            Task<string> errorOutput = runner.StandardError.ReadToEndAsync();
+            PipeInput(source, runner.StandardInput.BaseStream);
             runner.WaitForExit();
-        }
-
-        if (needTempTrack && !RenderingSettings.KeepTempFiles) {
-            File.Delete(tempTrack);
+            string errors = errorOutput.GetAwaiter().GetResult();
+            if (runner.ExitCode != 0) {
+                throw new InvalidOperationException($"truehdd failed with exit code {runner.ExitCode}: {errors}");
+            }
         }
 
         string atmosPath = tempTrack + ".atmos";
@@ -126,7 +147,7 @@ public class Truehdd : ExternalConverter {
 
     /// <inheritdoc/>
     public override void Cleanup() {
-        track.Dispose();
+        track?.Dispose();
         if (!RenderingSettings.KeepTempFiles) {
             QFile.DeleteIfExists(tempTrack + ".atmos");
             QFile.DeleteIfExists(tempTrack + ".atmos.audio");
@@ -173,7 +194,7 @@ public class Truehdd : ExternalConverter {
     }
 
     /// <summary>
-    /// Temporary file used to store the extracted MLP track before truehdd processes it.
+    /// Base name for temporary decoded output files.
     /// </summary>
     const string tempFile = "_extracted.thd";
 
