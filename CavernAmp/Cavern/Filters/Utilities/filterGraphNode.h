@@ -6,7 +6,7 @@
 #include <vector>
 
 #include "../../../export.h"
-#include "../filter.h"
+#include "../BaseClasses/filter.h"
 
 /// \brief Wraps a Filter to be handled in a multichannel complex filter set, such as equalizer platform configuration files.
 class DLL_EXPORT FilterGraphNode {

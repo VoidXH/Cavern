@@ -1,6 +1,8 @@
 #include <algorithm>
 #include <cstring>
+#include <typeinfo>
 
+#include "../bypassFilter.h"
 #include "filterGraphNodeUtils.h"
 
 std::vector<FilterGraphNode*> FilterGraphNodeUtils::DeepCopy(
@@ -152,8 +154,7 @@ std::vector<FilterGraphNode*> FilterGraphNodeUtils::TopologicalSort(
     return result;
 }
 
-void FilterGraphNodeUtils::ConvertToConvolution(
-    FilterGraphNode* node, int sampleRate, int filterLength) {
+void FilterGraphNodeUtils::ConvertToConvolution(FilterGraphNode* node, int, int filterLength) {
     float* impulse = new float[filterLength]();
     impulse[0] = 1;
 
@@ -161,7 +162,7 @@ void FilterGraphNodeUtils::ConvertToConvolution(
     while (true) {
         downmergeUntil->pFilter->Process(impulse, filterLength);
         const auto& children = downmergeUntil->GetChildren();
-        if (children.size() != 1 || downmergeUntil->GetParents().size() != 1) {
+        if (children.size() != 1 || children[0]->GetParents().size() != 1 || dynamic_cast<BypassFilter*>(children[0]->pFilter) != nullptr) {
             break;
         }
         downmergeUntil = children[0];
@@ -196,7 +197,9 @@ void FilterGraphNodeUtils::ConvertToConvolution(
             continue;
         }
 
-        ConvertToConvolution(currentNode, sampleRate, filterLength);
+        if (currentNode->pFilter != nullptr && dynamic_cast<BypassFilter*>(currentNode->pFilter) == nullptr && typeid(*currentNode->pFilter) != typeid(FastConvolver)) {
+            ConvertToConvolution(currentNode, sampleRate, filterLength);
+        }
         visited.insert(currentNode);
 
         const auto& children = currentNode->GetChildren();

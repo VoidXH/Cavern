@@ -1,7 +1,7 @@
 #include <math.h>
 #include <stdlib.h>
 
-#include "complex.h"
+#include "../../Cavern/Utilities/complex.h"
 
 #ifndef GRAPHUTILS_H
 #define GRAPHUTILS_H

@@ -39,7 +39,7 @@ namespace Cavern.Format.ConfigurationFile.ConvolutionBoxFormat {
         }
 
         /// <inheritdoc/>
-        public override void Write(Stream target) {
+        protected override void WriteManaged(Stream target) {
             target.WriteByte(1);
             target.WriteAny(Channel);
             target.WriteAny(Filter.Length);

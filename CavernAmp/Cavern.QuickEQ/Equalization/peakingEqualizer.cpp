@@ -2,7 +2,7 @@
 #include <cstring>
 #include <new>
 
-#include "../../Cavern/Utilities/graphUtils.h"
+#include "../Utilities/graphUtils.h"
 #include "peakingEqualizer.h"
 #include "../../Cavern/Filters/peakingEQ.h"
 #include "../../Cavern/Utilities/qmath.h"

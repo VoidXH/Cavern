@@ -4,7 +4,7 @@
 #include "../../export.h"
 #include "../Utilities/complex.h"
 #include "../Utilities/fftcache.h"
-#include "filter.h"
+#include "BaseClasses/filter.h"
 
 #define Q_REF 0.7071067811865475
 

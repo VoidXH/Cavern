@@ -79,11 +79,31 @@ namespace Cavern.Format.ConfigurationFile {
         }
 
         /// <summary>
+        /// Read a Convolution Box Format from a <paramref name="stream"/>.
+        /// </summary>
+        /// <param name="stream">Stream to read the format from. It must support seeking, since the sample rate is read after parsing.</param>
+        /// <param name="name">Name of the resulting configuration file.</param>
+        public ConvolutionBoxFormatConfigurationFile(Stream stream, string name) : base(name, Parse(stream)) {
+            // Dirty way of reading the sample rate after parsing
+            stream.Position = 4;
+            SampleRate = stream.ReadInt32();
+            Optimize();
+        }
+
+        /// <summary>
         /// Parses a Convolution Box Format file to a filter graph, returns its root nodes.
         /// </summary>
         /// <remarks>Merge nodes can be created, calling <see cref="ConfigurationFile.Optimize()"/> is recommended.</remarks>
         static (string, IFilterGraphNode)[] Parse(string path) {
             using FileStream stream = File.OpenRead(path);
+            return Parse(stream);
+        }
+
+        /// <summary>
+        /// Parses a Convolution Box Format <paramref name="stream"/> to a filter graph, returns its root nodes.
+        /// </summary>
+        /// <remarks>Merge nodes can be created, calling <see cref="ConfigurationFile.Optimize()"/> is recommended.</remarks>
+        static (string, IFilterGraphNode)[] Parse(Stream stream) {
             if (stream.ReadInt32() != syncWord) {
                 throw new SyncException();
             }
@@ -152,6 +172,12 @@ namespace Cavern.Format.ConfigurationFile {
 
         /// <inheritdoc/>
         public override void Export(string path) {
+            using FileStream file = File.Open(path, FileMode.Create);
+            Export(file);
+        }
+
+        /// <inheritdoc/>
+        public override void Export(Stream stream) {
             ValidateForExport();
             (IFilterGraphNode node, int channel)[] exportOrder = GetExportOrder();
             List<CBFEntry> entries = new List<CBFEntry>();
@@ -175,13 +201,12 @@ namespace Cavern.Format.ConfigurationFile {
                 }
             }
 
-            using FileStream file = File.Open(path, FileMode.Create);
-            file.WriteAny(syncWord);
-            file.WriteAny(SampleRate);
+            stream.WriteAny(syncWord);
+            stream.WriteAny(SampleRate);
             int count = entries.Count;
-            file.WriteAny(count);
+            stream.WriteAny(count);
             for (int i = 0; i < count; i++) {
-                entries[i].Write(file);
+                entries[i].Write(stream);
             }
         }
 

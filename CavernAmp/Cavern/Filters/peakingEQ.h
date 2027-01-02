@@ -1,4 +1,4 @@
-#include "biquadFilter.h"
+#include "BaseClasses/biquadFilter.h"
 
 #ifndef PEAKINGEQ_H
 #define PEAKINGEQ_H

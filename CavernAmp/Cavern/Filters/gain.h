@@ -2,7 +2,7 @@
 #define GAIN_H
 
 #include <cmath>
-#include "filter.h"
+#include "BaseClasses/filter.h"
 #include "../Utilities/qmath.h"
 
 /// \brief Signal level multiplier filter.

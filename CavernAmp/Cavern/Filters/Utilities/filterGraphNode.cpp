@@ -13,7 +13,7 @@ FilterGraphNode::~FilterGraphNode() {
 }
 
 void FilterGraphNode::AddAfterParents(FilterGraphNode* newParent) {
-    parents.insert(parents.end(), newParent->parents.begin(), newParent->parents.end());
+    newParent->parents.insert(newParent->parents.end(), parents.begin(), parents.end());
     for (size_t i = 0; i < parents.size(); i++) {
         parents[i]->children.erase(
             std::remove(parents[i]->children.begin(), parents[i]->children.end(), this),
@@ -31,7 +31,7 @@ FilterGraphNode* FilterGraphNode::AddAfterParents(Filter* filter) {
 }
 
 void FilterGraphNode::AddBeforeChildren(FilterGraphNode* newChild) {
-    children.insert(children.end(), newChild->children.begin(), newChild->children.end());
+    newChild->children.insert(newChild->children.end(), children.begin(), children.end());
     for (size_t i = 0; i < children.size(); i++) {
         children[i]->parents.erase(
             std::remove(children[i]->parents.begin(), children[i]->parents.end(), this),

@@ -67,4 +67,9 @@
 	    <LastGenOutput>Settings.Designer.cs</LastGenOutput>
 	  </None>
 	</ItemGroup>
+
+	<Target Name="PostBuild" AfterTargets="PostBuildEvent">
+		<Copy SourceFiles="..\..\CavernAmp\bin\Release\CavernAmp.dll" DestinationFolder="$(OutDir)"
+			  SkipUnchangedFiles="true" Condition="Exists('..\..\CavernAmp\bin\Release\CavernAmp.dll')" />
+	</Target>
 </Project>

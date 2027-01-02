@@ -61,7 +61,7 @@ namespace Cavern.Format.ConfigurationFile {
         }
 
         /// <inheritdoc/>
-        public void Export(Stream stream) => throw new NotImplementedException();
+        public virtual void Export(Stream stream) => throw new NotImplementedException();
 
         /// <summary>
         /// Export this configuration to a target file. The general formula for most formats is:

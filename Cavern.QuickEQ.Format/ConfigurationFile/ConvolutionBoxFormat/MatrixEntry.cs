@@ -55,7 +55,7 @@ namespace Cavern.Format.ConfigurationFile.ConvolutionBoxFormat {
         }
 
         /// <inheritdoc/>
-        public override void Write(Stream target) {
+        protected override void WriteManaged(Stream target) {
             Cleanup();
             target.WriteByte(0);
             int count = mixes.Count;

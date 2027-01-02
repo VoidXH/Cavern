@@ -2,7 +2,7 @@
 #define BIQUADFILTER_H
 
 #include "filter.h"
-#include "../Utilities/complex.h"
+#include "../../Utilities/complex.h"
 
 /// Base class for biquad (second-order IIR) filters.
 class BiquadFilter : public Filter {

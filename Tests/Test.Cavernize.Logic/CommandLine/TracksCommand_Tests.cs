@@ -1,4 +1,5 @@
 ﻿using Cavernize.Logic.CommandLine;
+using Cavernize.Logic.Language;
 
 using Test.Cavernize.Logic.Utilities;
 
@@ -19,7 +20,7 @@ public class TracksCommand_Tests {
             "-i", Constants.emptyWavTestFile, "-trks"
         ], app));
 
-        Assert.AreEqual(output, "[0] PCM (integer)" + Environment.NewLine, "A single PCM track must be found.");
+        Assert.AreEqual("[0] " + TrackStrings.Active["PCMLE"] + Environment.NewLine, output, "A single PCM track must be found.");
         Assert.AreEqual(string.Empty, error, "An error has happened: " + error);
     }
 }
